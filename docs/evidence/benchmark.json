@@ -21,21 +21,15 @@
           "sha256": "a8a815740ad5bc8c182104205708cc42c73c764c7a44e213f3dddad98c0f87f0"
         },
         {
-          "path": "app-vibe/tracker.d.ts",
-          "lines": 1,
-          "tokens": 8,
-          "sha256": "efa13442d8b959b6623d007be787d54a2e26658f6e932d891ae314ab03e1d3ad"
-        },
-        {
           "path": "app-vibe/tracker.vibe",
           "lines": 182,
-          "tokens": 2402,
-          "sha256": "452127a810115d2e18647c67d699c0b2d82d0a2105ac45774c18e2a0d87d609e"
+          "tokens": 2412,
+          "sha256": "880d052706c47941fd62c88407438fd265444b102acb2424b3731eadbf140cfe"
         }
       ],
-      "fileCount": 4,
-      "lines": 221,
-      "tokens": 2803,
+      "fileCount": 3,
+      "lines": 220,
+      "tokens": 2805,
       "runtimeDependencies": [
         "@effect/platform-node",
         "@effect/sql-sqlite-node",
@@ -59,21 +53,15 @@
           "sha256": "a8a815740ad5bc8c182104205708cc42c73c764c7a44e213f3dddad98c0f87f0"
         },
         {
-          "path": "app-vibe/tracker.d.ts",
-          "lines": 1,
-          "tokens": 8,
-          "sha256": "efa13442d8b959b6623d007be787d54a2e26658f6e932d891ae314ab03e1d3ad"
-        },
-        {
           "path": "app-vibe/tracker.vibe",
           "lines": 182,
-          "tokens": 2210,
-          "sha256": "7dd699cb50d1e639222621a11771002d8fc04e9640da486f3513f19335b8f534"
+          "tokens": 2220,
+          "sha256": "3244a54ecbb99b740ffbbd4efa3b904b794744d10ad70903fb14f80d1c04ee7e"
         }
       ],
-      "fileCount": 4,
-      "lines": 221,
-      "tokens": 2611,
+      "fileCount": 3,
+      "lines": 220,
+      "tokens": 2613,
       "runtimeDependencies": [
         "@effect/platform-node",
         "@effect/sql-sqlite-node",
@@ -97,21 +85,15 @@
           "sha256": "a8a815740ad5bc8c182104205708cc42c73c764c7a44e213f3dddad98c0f87f0"
         },
         {
-          "path": "app-vibe/tracker.d.ts",
-          "lines": 1,
-          "tokens": 8,
-          "sha256": "efa13442d8b959b6623d007be787d54a2e26658f6e932d891ae314ab03e1d3ad"
-        },
-        {
           "path": "examples/tracker.stack",
           "lines": 182,
-          "tokens": 2358,
-          "sha256": "9c3edf5ef90c13d311598d776cd6952003f9f18630e8a30cd01db7911c032eba"
+          "tokens": 2368,
+          "sha256": "9f50a6474c7583d58570f9cc10911d5ed552cdc60f17c2839667e76f017b20d2"
         }
       ],
-      "fileCount": 4,
-      "lines": 221,
-      "tokens": 2759,
+      "fileCount": 3,
+      "lines": 220,
+      "tokens": 2761,
       "runtimeDependencies": [
         "@effect/platform-node",
         "@effect/sql-sqlite-node",
@@ -124,9 +106,9 @@
       "files": [
         {
           "path": "app-ts-baseline/api.ts",
-          "lines": 105,
-          "tokens": 2191,
-          "sha256": "f6fe5900cc982c900147ff98c957c9f56c9f97718ec4979f669be9a3f9004082"
+          "lines": 111,
+          "tokens": 2367,
+          "sha256": "f2870661cf82d8a18de16e2bee5b20f330ea32b5d94fd8146af479818fc718dc"
         },
         {
           "path": "app-ts-baseline/client.ts",
@@ -143,19 +125,19 @@
         {
           "path": "app-ts-baseline/domain.ts",
           "lines": 23,
-          "tokens": 456,
-          "sha256": "b398c376820604388abbf189d105b1b066fb4ef99f32bacec410f9f22b85674d"
+          "tokens": 477,
+          "sha256": "0f30b1f5f7d390a09fdbcaf1549aa2d32c8e781efeede79ffa46347f3d0608a8"
         },
         {
           "path": "app-ts-baseline/server.ts",
-          "lines": 7,
-          "tokens": 127,
-          "sha256": "bcc28f0701906af1e562eee4d4f9767551d649fb817495b9f23990bf5010c29a"
+          "lines": 16,
+          "tokens": 231,
+          "sha256": "d125fdb52ce6e90027d426790b2e1b1be1075dd4dcaa8536d78b8e7972fce604"
         }
       ],
       "fileCount": 5,
-      "lines": 173,
-      "tokens": 3242,
+      "lines": 188,
+      "tokens": 3543,
       "runtimeDependencies": [
         "@hono/node-server",
         "@hono/zod-openapi",
@@ -292,45 +274,45 @@
   "samplesMs": {
     "vibe": {
       "cold": [
-        662,
-        709,
-        700,
-        684,
-        673
+        736,
+        737,
+        733,
+        743,
+        738
       ],
       "warm": [
-        659,
-        695,
-        618,
-        666,
-        701
+        737,
+        668,
+        683,
+        725,
+        735
       ]
     },
     "ts": {
       "cold": [
-        2196,
-        2215,
-        2251,
-        2143,
-        2224
+        2467,
+        2283,
+        2246,
+        2336,
+        2273
       ],
       "warm": [
-        954,
-        1009,
-        1014,
-        934,
-        903
+        985,
+        918,
+        943,
+        972,
+        978
       ]
     }
   },
   "medianMs": {
     "vibe": {
-      "cold": 684,
-      "warm": 666
+      "cold": 737,
+      "warm": 725
     },
     "ts": {
-      "cold": 2215,
-      "warm": 954
+      "cold": 2283,
+      "warm": 972
     }
   },
   "environment": {

@@ -4,3 +4,4 @@ dist/
 *.sqlite*
 .stackvibe/
 *.tsbuildinfo
+.vibelang-sidecar-*.owner

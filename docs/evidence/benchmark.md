@@ -2,21 +2,21 @@
 
 | Backend source | Files | Lines | o200k_base tokens | Direct runtime deps |
 |---|---:|---:|---:|---:|
-| Vibe · human | 4 | 221 | 2,803 | 4 |
-| Vibe · machine | 4 | 221 | 2,611 | 4 |
-| Full tracker .stack | 4 | 221 | 2,759 | 4 |
-| TypeScript | 5 | 173 | 3,242 | 6 |
+| Vibe · human | 3 | 220 | 2,805 | 4 |
+| Vibe · machine | 3 | 220 | 2,613 | 4 |
+| Full tracker .stack | 3 | 220 | 2,761 | 4 |
+| TypeScript | 5 | 188 | 3,543 | 6 |
 
 | Checker | Cold median | Warm median |
 |---|---:|---:|
-| vibe --noEmit | 684 ms | 666 ms |
-| tsc --noEmit | 2215 ms | 954 ms |
+| vibe --noEmit | 737 ms | 725 ms |
+| tsc --noEmit | 2283 ms | 972 ms |
 
 Both backends implement 14 operations. The backend comparison counts all authored server, domain, persistence, validation, OpenAPI and typed-client source in each implementation directory, including TypeScript adapters in the Vibe variants. Every physical line counts, including blank and comment lines. The tokenizer encodes each UTF-8 file independently. Machine mode runs the published converter on the Vibe module. The full tracker slice replaces that same module and its lowering is checked for drift. The separate milestones example is 310 tokens.
 
-Both applications also use the same 5 UI, asset and migration files (176 lines, 4976 tokens). Including those files gives 7779 human Vibe tokens and 8218 TypeScript tokens. Dependency counts come from direct runtime package declarations. Compiler, test tools, generated declarations, install trees, toolkit and fixtures are outside the application totals. The JSON includes file-level counts, hashes, package names and samples.
+Both applications also use the same 5 UI, asset and migration files (176 lines, 4976 tokens). Including those files gives 7781 human Vibe tokens and 8519 TypeScript tokens. Dependency counts come from direct runtime package declarations. Compiler, test tools, generated declarations, install trees, toolkit and fixtures are outside the application totals. The JSON includes file-level counts, hashes, package names and samples.
 
-Each timing starts a fresh compiler process with strict checking, skipLibCheck, no emit and incremental checking. Cold starts with a new build-info path. Warm immediately reuses it with identical inputs. OS disk caches are unmanaged. Five pairs per compiler alternate order. Startup, checking the shared TS adapter and cache I/O are included. Vibe's compiler uses native TypeScript 7.1-dev. The baseline uses stock tsc 6.0.3. Compiler architecture, dependencies and declarations all affect this comparison.
+Each timing starts a fresh compiler process with strict checking, skipLibCheck, no emit and incremental checking. Cold starts with a new build-info path and a fresh Vibe sidecar directory. Warm immediately reuses it with identical inputs. OS disk caches are unmanaged. Five pairs per compiler alternate order. Startup, checking the shared TS adapter and cache I/O are included. Vibe's compiler uses native TypeScript 7.1-dev. The baseline uses stock tsc 6.0.3. Compiler architecture, dependencies and declarations all affect this comparison.
 
 ## Broken programs
 

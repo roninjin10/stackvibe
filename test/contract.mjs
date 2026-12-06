@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { contractOf } from "./openapi.mjs"
 import { start } from "./server.mjs"
 
 async function exercise(kind) {
@@ -14,16 +15,14 @@ async function exercise(kind) {
     const raw = await res.text()
     assert.equal(res.status, status, `${kind} ${method} ${path}: ${raw}\n${server.logs()}`)
     requests++
-    if (status === 204) { assert.equal(raw, ""); return }
+    if (status === 204 || status === 400) { assert.equal(raw, ""); return }
     if (res.headers.get("content-type")?.includes("json")) return JSON.parse(raw)
     return raw
   }
   try {
     const spec = await req("GET", "/openapi.json", 200)
     assert.equal(spec.openapi, "3.1.0")
-    const signature = Object.entries(spec.paths).flatMap(([path, methods]) => Object.entries(methods)
-      .map(([verb, op]) => [verb, path, Object.keys(op.responses).sort(), (op.parameters ?? []).map(p => [p.in,p.name,p.required ?? false]).sort(),
-        !!op.requestBody?.required])).sort()
+    const signature = contractOf(spec)
     assert.equal(signature.length, 14)
     assert.deepEqual(await req("GET","/api/health",200), { total: 0 })
     const draft = { name:"Release engineering", slug:"release-engineering" }
@@ -32,6 +31,9 @@ async function exercise(kind) {
     assert.deepEqual(await req("GET","/api/projects",200),[p])
     assert.deepEqual(await req("POST","/api/projects",409,draft),{ _tag:"DuplicateSlug", slug:draft.slug })
     await req("POST","/api/projects",400,{ name:"  ",slug:"Bad Slug" })
+    await req("POST","/api/projects",400,{ name:"Valid",slug:"Bad Slug" })
+    const malformed = await fetch(server.url+"/api/projects",{method:"POST",headers:{"content-type":"application/json"},body:"{"})
+    assert.equal(malformed.status,400); assert.equal(await malformed.text(),""); requests++
     const other = await req("POST","/api/projects",201,{name:"Mobile",slug:"mobile"})
     const projectPath = "/api/projects/" + p.id
     assert.equal((await req("PATCH",projectPath,200,{name:"Release train"})).name,"Release train")

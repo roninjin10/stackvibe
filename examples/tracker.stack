@@ -49,7 +49,7 @@ store Db (dialect: "sqlite") {
 
 contract TrackerApi {
   base "/api"
-  GET "/health" as health -> { readonly total: number }
+  GET "/health" as health -> { readonly total: int where 0..9007199254740991 }
   GET "/projects" as projects -> ReadonlyArray<Project>
   POST "/projects" as createProject (body: ProjectInput) -> Project @ 201 ! DuplicateSlug @ 409
   PATCH "/projects/:id" as renameProject (path: { id: ProjectId }, body: { name: IssueTitle }) -> Project ! ProjectNotFound @ 404

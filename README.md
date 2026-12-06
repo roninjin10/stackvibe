@@ -77,15 +77,15 @@ The complete slice includes query, creation and HTTP handlers. Ordinary Vibe rem
 
 | Backend source | Files | Lines | o200k_base tokens | Direct runtime deps |
 |---|---:|---:|---:|---:|
-| Vibe · human | 4 | 221 | 2,803 | 4 |
-| Vibe · machine | 4 | 221 | 2,611 | 4 |
-| Full tracker .stack | 4 | 221 | 2,759 | 4 |
-| TypeScript | 5 | 173 | 3,242 | 6 |
+| Vibe · human | 3 | 220 | 2,805 | 4 |
+| Vibe · machine | 3 | 220 | 2,613 | 4 |
+| Full tracker .stack | 3 | 220 | 2,761 | 4 |
+| TypeScript | 5 | 188 | 3,543 | 6 |
 
 | Checker | Cold median | Warm median |
 |---|---:|---:|
-| vibe --noEmit | 684 ms | 666 ms |
-| tsc --noEmit | 2215 ms | 954 ms |
+| vibe --noEmit | 737 ms | 725 ms |
+| tsc --noEmit | 2283 ms | 972 ms |
 
 <!-- /measure -->
 

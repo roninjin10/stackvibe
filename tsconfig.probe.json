@@ -20,5 +20,8 @@
   ],
   "exclude": [
     "**/*.d.vibe.ts"
-  ]
+  ],
+  "vibe": {
+    "sidecarDir": ".stackvibe/probe-declarations"
+  }
 }
