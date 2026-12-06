@@ -1,0 +1,11 @@
+{
+  "name": "@stackvibe/tracker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "effect": "4.1.6",
+    "@effect/platform-node": "4.1.6",
+    "@effect/sql-sqlite-node": "4.1.6",
+    "vibelang-runtime": "0.0.16"
+  }
+}

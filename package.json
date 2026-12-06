@@ -9,18 +9,25 @@
   "bin": {
     "stackvibe": "bin/stackvibe.mjs"
   },
-  "dependencies": {
-    "effect": "4.1.6",
-    "@effect/platform-node": "4.1.6",
-    "@effect/sql-sqlite-node": "4.1.6",
-    "vibelang-runtime": "0.0.16"
-  },
   "devDependencies": {
     "vibelang": "0.0.16",
     "@types/node": "^24",
-    "typescript": "^6.0.0"
+    "typescript": "^6.0.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "playwright": "1.65.2",
+    "js-tiktoken": "1.0.21"
   },
   "overrides": {
     "@effect/platform-node-shared": "4.1.6"
+  },
+  "workspaces": [
+    "app-vibe",
+    "app-ts-baseline"
+  ],
+  "scripts": {
+    "build": "node bin/stackvibe.mjs build",
+    "check": "node bin/stackvibe.mjs check",
+    "dev": "node bin/stackvibe.mjs dev",
+    "bench": "node bin/stackvibe.mjs bench"
   }
 }
