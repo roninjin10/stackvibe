@@ -1,0 +1,24 @@
+id MilestoneId
+value MilestoneTitle = brand string where /^(?=.*\S).{1,80}$/
+record Milestone { readonly id: MilestoneId; readonly title: MilestoneTitle }
+fault MilestoneMissing { readonly id: MilestoneId }
+store ReleaseDb (dialect: "sqlite") {
+  table milestones: Milestone { primary key (id) }
+}
+contract ReleaseApi {
+  GET "/milestones/:id" as get (path: { id: MilestoneId }) -> Milestone ! MilestoneMissing @ 404
+  POST "/milestones" as create (body: Milestone) -> Milestone @ 201
+}
+query findMilestone(id: MilestoneId) {
+  return ReleaseDb.sql.oneOrFail`SELECT * FROM milestones WHERE id = ${id}` catch {
+    when Cause.NoSuchElementError: throw new MilestoneMissing({ id });
+  }
+}
+command createMilestone(input: Milestone) {
+  return try ReleaseDb.sql.oneOrFail`INSERT INTO milestones (id, title) VALUES (${input.id}, ${input.title}) RETURNING *`
+}
+
+import { HttpApiBuilder } from "effect/http-api"
+export const handlers = HttpApiBuilder.group(ReleaseApi, "ReleaseApi", h => h
+  .handle("get", ({ params }) => findMilestone(params.id).pipe(Effect.catchTag("SqlError", Effect.die)))
+  .handle("create", ({ payload }) => Effect.orDie(createMilestone(payload))))
