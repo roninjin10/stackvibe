@@ -1,0 +1,84 @@
+import assert from "node:assert/strict"
+import { mkdtemp, rm, mkdir, readdir, access } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { chromium } from "playwright"
+import { start } from "./server.mjs"
+
+async function imageChromium() {
+  const root = process.env.PLAYWRIGHT_BROWSERS_PATH
+  if (!root || root === "0") return
+  // cfbox carries a system browser. CI uses Playwright's pinned download.
+  for (const folder of (await readdir(root)).filter(n => /^chromium-\d+$/.test(n)).sort().reverse()) {
+    for (const binary of ["chrome-linux64/chrome","chrome-linux/chrome"]) {
+      const path = join(root,folder,binary)
+      try { await access(path); return path } catch {}
+    }
+  }
+}
+
+const dir = await mkdtemp(join(tmpdir(),"stackvibe-ui-"))
+const server = await start("vibe", join(dir,"browser.sqlite"))
+let browser
+try {
+  browser = await chromium.launch({ executablePath: await imageChromium(), headless:true })
+  const page = await browser.newPage({ viewport:{width:1440,height:900},deviceScaleFactor:1 })
+  const errors = []
+  page.on("pageerror",e => errors.push(e.message))
+  page.on("console",m => { if (m.type()==="error") errors.push(m.text()) })
+  await page.goto(server.url)
+  await page.getByText("SQLite connected").waitFor()
+  await page.getByRole("button",{name:"Create project"}).click()
+  await page.getByLabel("Project name").fill("Release engineering")
+  await page.getByLabel("Project slug").fill("release-engineering")
+  await page.getByRole("button",{name:"Save",exact:true}).click()
+  await page.getByRole("heading",{name:"Release engineering"}).waitFor()
+  await page.getByRole("button",{name:"New issue"}).click()
+  const title = "Verify the migration rollback"
+  await page.getByLabel("Issue title").fill(title)
+  await page.getByLabel("Priority (1–5)").fill("5")
+  await page.getByRole("button",{name:"Save",exact:true}).click()
+  await page.getByLabel("Status for " + title).selectOption("in_progress")
+  await page.locator(".in_progress").getByText(title).waitFor()
+  await page.getByLabel("Filter by status").selectOption("open")
+  await page.waitForFunction(() => document.querySelectorAll(".lane").length===1 && !document.querySelector(".card"))
+  await page.getByLabel("Filter by status").selectOption("in_progress")
+  await page.getByRole("heading",{name:title}).waitFor()
+  await page.reload()
+  await page.locator(".in_progress").getByText(title).waitFor()
+  const project = (await (await page.request.get(server.url+"/api/projects")).json())[0]
+  async function post(path,data) {
+    const response = await page.request.post(server.url+path,{data})
+    assert.equal(response.status(),201)
+    return response.json()
+  }
+  for (const [name,slug] of [["Design systems","design-systems"],["Platform services","platform-services"]])
+    await post("/api/projects",{name,slug})
+  for (const [title,priority,state] of [
+    ["Review the SQLite backup policy",4,"open"],["Publish the release checklist",3,"open"],
+    ["Update the client examples",2,"open"],["Trace slow queries",4,"in_progress"],
+    ["Tag the API contract",3,"done"],["Ship the schema migration",2,"done"]]) {
+    const issue = await post("/api/projects/"+project.id+"/issues",{title,priority})
+    for (const status of (state==="done"?["in_progress","done"]:state==="open"?[]:["in_progress"]))
+      assert.equal((await page.request.patch(server.url+"/api/issues/"+issue.id,{data:{status}})).status(),200)
+  }
+  await page.reload()
+  await page.getByRole("heading",{name:"Tag the API contract"}).waitFor()
+  const capture = process.argv.includes("--capture")
+  if (capture) { await mkdir("docs/evidence",{recursive:true}); await page.screenshot({path:"docs/evidence/board.png"}) }
+  await page.getByRole("button",{name:"API inspector"}).click()
+  await page.locator("#operations details").first().waitFor()
+  assert.equal(await page.locator("#operations details").count(),14)
+  if (capture) await page.screenshot({path:"docs/evidence/openapi.png"})
+  await page.getByRole("button",{name:"Close inspector"}).click()
+  page.once("dialog",dialog=>dialog.accept())
+  await page.getByLabel("Delete " + title).click()
+  await page.getByRole("heading",{name:title}).waitFor({state:"detached"})
+  await page.reload()
+  await page.getByText("SQLite connected").waitFor()
+  assert.equal(await page.getByRole("heading",{name:title}).count(),0)
+  await page.setViewportSize({width:390,height:844})
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth),true)
+  assert.deepEqual(errors,[])
+  console.log("Chromium", browser.version(), "passed project and issue creation, transition, filter, reload, inspector, deletion and mobile width; zero console/page errors")
+} finally { await browser?.close(); await server.close(); await rm(dir,{recursive:true,force:true}) }
