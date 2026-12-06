@@ -69,7 +69,7 @@ node bin/stackvibe.mjs build examples/milestones.stack
 node bin/stackvibe.mjs openapi > tracker.openapi.json
 ```
 
-The complete slice includes query, creation and HTTP handlers. Ordinary Vibe remains available in each body. The full tracker slice lowers to the core implementation with one relative import adjustment. [Milestones slice](examples/milestones.stack) · [Full tracker slice](examples/tracker.stack) · [Language reference](docs/language.md) · [Agent skill](SKILL.md)
+The complete slice includes query, creation and HTTP handlers. Ordinary Vibe remains available in each body. The full tracker slice lowers byte-for-byte to the core implementation. [Milestones slice](examples/milestones.stack) · [Full tracker slice](examples/tracker.stack) · [Language reference](docs/language.md) · [Agent skill](SKILL.md)
 
 ## Measured comparison
 
@@ -77,15 +77,15 @@ The complete slice includes query, creation and HTTP handlers. Ordinary Vibe rem
 
 | Backend source | Files | Lines | o200k_base tokens | Direct runtime deps |
 |---|---:|---:|---:|---:|
-| Vibe · human | 3 | 220 | 2,805 | 4 |
-| Vibe · machine | 3 | 220 | 2,613 | 4 |
-| Full tracker .stack | 3 | 220 | 2,761 | 4 |
+| Vibe · human | 2 | 218 | 2,813 | 4 |
+| Vibe · machine | 2 | 218 | 2,618 | 4 |
+| Full tracker .stack | 2 | 218 | 2,765 | 4 |
 | TypeScript | 5 | 188 | 3,543 | 6 |
 
 | Checker | Cold median | Warm median |
 |---|---:|---:|
-| vibe --noEmit | 842 ms | 875 ms |
-| tsc --noEmit | 2810 ms | 1211 ms |
+| vibe --noEmit | 963 ms | 959 ms |
+| tsc --noEmit | 3348 ms | 1335 ms |
 
 <!-- /measure -->
 

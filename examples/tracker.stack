@@ -1,6 +1,10 @@
 import { HttpApiBuilder, HttpApiClient, OpenApi } from "effect/http-api"
 import { SqlClient, SqlError } from "effect/sql"
-import { nextId } from "../app-vibe/identity.js"
+import { SecureRandom } from "effect/crypto"
+
+effect function nextId() {
+  return try (try SecureRandom.SecureRandom).uuidV4()
+}
 
 id ProjectId
 id IssueId
@@ -81,7 +85,7 @@ query issue(id: IssueId) {
 }
 
 command createProject(input: ProjectInput) {
-  const id = ProjectId.make(nextId())
+  const id = ProjectId.make(try nextId())
   const row = try Db.sql.one`INSERT INTO projects (id, name, slug) VALUES (${id}, ${input.name}, ${input.slug}) ON CONFLICT (slug) DO NOTHING RETURNING *`
   if (Option.isNone(row)) throw new DuplicateSlug({ slug: input.slug })
   return row.value
@@ -110,7 +114,7 @@ effect function listIssues(id: ProjectId, status?: Status) {
 
 effect function createIssue(projectId: ProjectId, input: IssueInput) {
   try project(projectId)
-  const id = IssueId.make(nextId())
+  const id = IssueId.make(try nextId())
   return try Db.sql.oneOrFail`INSERT INTO issues (id, projectId, title, priority, status) VALUES (${id}, ${projectId}, ${input.title}, ${input.priority}, 'open') RETURNING *`
 }
 
@@ -134,7 +138,7 @@ effect function comments(id: IssueId) {
 
 effect function comment(issueId: IssueId, body: Text) {
   try issue(issueId)
-  const id = CommentId.make(nextId())
+  const id = CommentId.make(try nextId())
   const userId = UserId.make("local")
   return try Db.sql.oneOrFail`INSERT INTO comments (id, issueId, userId, body) VALUES (${id}, ${issueId}, ${userId}, ${body}) RETURNING *`
 }

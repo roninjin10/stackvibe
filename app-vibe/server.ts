@@ -4,7 +4,7 @@ import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http"
 import { HttpApiBuilder } from "effect/http-api"
 import { SqlClient } from "effect/sql"
 import { SqliteClient } from "@effect/sql-sqlite-node"
-import { NodeHttpServer, NodeRuntime } from "@effect/platform-node"
+import { NodeCrypto, NodeHttpServer, NodeRuntime } from "@effect/platform-node"
 import { TrackerApi, handlers, openapi } from "./tracker.vibe"
 import { assets, filename, migration, port } from "../shared/assets.js"
 
@@ -27,6 +27,6 @@ const routes = Layer.mergeAll(api,
     HttpRouter.add("GET", path, HttpServerResponse.text(body, { contentType })))
 )
 NodeRuntime.runMain(Layer.launch(HttpRouter.serve(routes).pipe(
-  Layer.provide(ready),
+  Layer.provide(ready), Layer.provide(NodeCrypto.layer),
   Layer.provide(NodeHttpServer.layer(createServer, { port, host: "127.0.0.1" }))
 )))

@@ -27,7 +27,7 @@ console.log("Dialect lowering, segments, CRLF, template trivia and mapped compil
 
 const tracker = readFileSync("examples/tracker.stack","utf8")
 const core = readFileSync("app-vibe/tracker.vibe","utf8")
-assert.equal(lower({fileName:"examples/tracker.stack",source:tracker}).code.replace('"../app-vibe/identity.js"','"./identity.js"'),core)
+assert.equal(lower({fileName:"examples/tracker.stack",source:tracker}).code,core)
 
 const withRegex = "const brace = /[}]/\nid StillTopLevel\n"
 assert.equal(lower({fileName:"regex.stack",source:withRegex}).code,"const brace = /[}]/\nexport schema StillTopLevel = brand string\n")
