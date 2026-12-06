@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Published compiler and SQLite probe
+        run: npx --no-install vibe -p tsconfig.probe.json && node probes/run.mjs
+      - name: Typecheck and compile apps and slices
+        run: npm run check && npm run build
+      - name: Verify lowering and original source locations
+        run: node test/lower.mjs
+      - name: Run both SQLite HTTP contracts
+        run: node test/contract.mjs
+      - name: Check declarations and execute a stock TypeScript consumer
+        run: npx --no-install tsc -p test/tsconfig.consumer.json && node test/consumer.mjs
+      - name: Check paired compiler diagnostics and reproduce benchmark evidence
+        run: node scripts/bench.mjs --check
+      - name: Install pinned Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Exercise the live board in Chromium
+        run: node test/browser.mjs
