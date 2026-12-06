@@ -1,0 +1,181 @@
+import { HttpApiBuilder, HttpApiClient, OpenApi } from "effect/http-api"
+import { SqlClient, SqlError } from "effect/sql"
+import { nextId } from "./identity.js"
+
+export schema ProjectId = brand string
+export schema IssueId = brand string
+export schema UserId = brand string
+export schema CommentId = brand string
+export schema IssueTitle = brand string where /^(?=.*\S).{1,120}$/
+export schema Slug = string where /^[a-z0-9]+(-[a-z0-9]+)*$/
+export schema Priority = int where 1..5
+export schema Status = "open" | "in_progress" | "done"
+export schema Text = string where /^(?=[\s\S]*\S)[\s\S]{1,1000}$/
+
+export schema Project { readonly id: ProjectId; readonly name: IssueTitle; readonly slug: Slug }
+export schema User { readonly id: UserId; readonly name: string }
+export schema Issue {
+  readonly id: IssueId
+  readonly projectId: ProjectId
+  readonly title: IssueTitle
+  readonly priority: Priority
+  readonly status: Status
+}
+export schema Comment { readonly id: CommentId; readonly issueId: IssueId; readonly userId: UserId; readonly body: Text }
+export schema CommentView { readonly id: CommentId; readonly issueId: IssueId; readonly userId: UserId; readonly body: Text; readonly author: string | null }
+export schema ProjectInput { readonly name: IssueTitle; readonly slug: Slug }
+export schema IssueInput { readonly title: IssueTitle; readonly priority: Priority }
+export schema CommentInput { readonly body: Text }
+export schema error ProjectNotFound { readonly id: ProjectId }
+export schema error IssueNotFound { readonly id: IssueId }
+export schema error CommentNotFound { readonly id: CommentId }
+export schema error DuplicateSlug { readonly slug: Slug }
+export schema error InvalidTransition { readonly current: Status; readonly next: Status }
+
+export schema database Db (dialect: "sqlite") {
+  table projects: Project { primary key (id) }
+  table users: User { primary key (id) }
+  table issues: Issue {
+    primary key (id)
+    foreign key (projectId) references projects(id)
+  }
+  table comments: Comment {
+    primary key (id)
+    foreign key (issueId) references issues(id)
+    foreign key (userId) references users(id)
+  }
+}
+
+export api TrackerApi {
+  base "/api"
+  GET "/health" as health -> { readonly total: number }
+  GET "/projects" as projects -> ReadonlyArray<Project>
+  POST "/projects" as createProject (body: ProjectInput) -> Project @ 201 ! DuplicateSlug @ 409
+  PATCH "/projects/:id" as renameProject (path: { id: ProjectId }, body: { name: IssueTitle }) -> Project ! ProjectNotFound @ 404
+  DELETE "/projects/:id" as deleteProject (path: { id: ProjectId }) -> void @ 204 ! ProjectNotFound @ 404
+  GET "/projects/:id/issues" as issues (path: { id: ProjectId }, query: { status?: Status }) -> ReadonlyArray<Issue> ! ProjectNotFound @ 404
+  POST "/projects/:id/issues" as createIssue (path: { id: ProjectId }, body: IssueInput) -> Issue @ 201 ! ProjectNotFound @ 404
+  GET "/issues/:id" as issue (path: { id: IssueId }) -> Issue ! IssueNotFound @ 404
+  PATCH "/issues/:id" as transition (path: { id: IssueId }, body: { status: Status }) -> Issue ! IssueNotFound @ 404 | InvalidTransition @ 422
+  DELETE "/issues/:id" as deleteIssue (path: { id: IssueId }) -> void @ 204 ! IssueNotFound @ 404
+  GET "/issues/:id/comments" as comments (path: { id: IssueId }) -> ReadonlyArray<CommentView> ! IssueNotFound @ 404
+  POST "/issues/:id/comments" as comment (path: { id: IssueId }, body: CommentInput) -> Comment @ 201 ! IssueNotFound @ 404
+  PATCH "/comments/:id" as editComment (path: { id: CommentId }, body: CommentInput) -> Comment ! CommentNotFound @ 404
+  DELETE "/comments/:id" as deleteComment (path: { id: CommentId }) -> void @ 204 ! CommentNotFound @ 404
+}
+
+export const openapi = OpenApi.fromApi(TrackerApi)
+export const trackerClient = (baseUrl: string) => HttpApiClient.make(TrackerApi, { baseUrl })
+
+effect function project(id: ProjectId) {
+  const found = try Db.sql.one`SELECT * FROM projects WHERE id = ${id}`
+  if (Option.isNone(found)) throw new ProjectNotFound({ id })
+  return found.value
+}
+
+export effect function issue(id: IssueId) {
+  return Db.sql.oneOrFail`SELECT * FROM issues WHERE id = ${id}` catch {
+    when Cause.NoSuchElementError: throw new IssueNotFound({ id });
+  }
+}
+
+export effect function createProject(input: ProjectInput) {
+  const id = ProjectId.make(nextId())
+  const row = try Db.sql.one`INSERT INTO projects (id, name, slug) VALUES (${id}, ${input.name}, ${input.slug}) ON CONFLICT (slug) DO NOTHING RETURNING *`
+  if (Option.isNone(row)) throw new DuplicateSlug({ slug: input.slug })
+  return row.value
+}
+
+effect function renameProject(id: ProjectId, name: IssueTitle) {
+  const row = try Db.sql.one`UPDATE projects SET name = ${name} WHERE id = ${id} RETURNING *`
+  if (Option.isNone(row)) throw new ProjectNotFound({ id })
+  return row.value
+}
+
+effect function deleteProject(id: ProjectId) {
+  const row = try Db.sql.one`DELETE FROM projects WHERE id = ${id} RETURNING id`
+  if (Option.isNone(row)) throw new ProjectNotFound({ id })
+}
+
+export effect function issuesForProjects(ids: ReadonlyArray<ProjectId>) {
+  return try Db.sql`SELECT * FROM issues WHERE projectId IN ${Db.sql.in(ids)} ORDER BY priority DESC, title, id`
+}
+
+effect function listIssues(id: ProjectId, status?: Status) {
+  try project(id)
+  if (status === undefined) return try issuesForProjects([id])
+  return try Db.sql`SELECT * FROM issues WHERE projectId = ${id} AND status = ${status} ORDER BY priority DESC, title, id`
+}
+
+effect function createIssue(projectId: ProjectId, input: IssueInput) {
+  try project(projectId)
+  const id = IssueId.make(nextId())
+  return try Db.sql.oneOrFail`INSERT INTO issues (id, projectId, title, priority, status) VALUES (${id}, ${projectId}, ${input.title}, ${input.priority}, 'open') RETURNING *`
+}
+
+effect function transition(id: IssueId, next: Status) {
+  const { status: current } = try issue(id)
+  if (current !== next && !((current === "open" && next === "in_progress") || (current === "in_progress" && next === "done") || (current === "done" && next === "open"))) {
+    throw new InvalidTransition({ current, next })
+  }
+  return try Db.sql.oneOrFail`UPDATE issues SET status = ${next} WHERE id = ${id} RETURNING *`
+}
+
+effect function deleteIssue(id: IssueId) {
+  const row = try Db.sql.one`DELETE FROM issues WHERE id = ${id} RETURNING id`
+  if (Option.isNone(row)) throw new IssueNotFound({ id })
+}
+
+effect function comments(id: IssueId) {
+  try issue(id)
+  return try Db.sql`SELECT c.id, c.issueId, c.userId, c.body, u.name AS author FROM comments c LEFT JOIN users u ON u.id = c.userId WHERE c.issueId = ${id} ORDER BY c.id`
+}
+
+effect function comment(issueId: IssueId, body: Text) {
+  try issue(issueId)
+  const id = CommentId.make(nextId())
+  const userId = UserId.make("local")
+  return try Db.sql.oneOrFail`INSERT INTO comments (id, issueId, userId, body) VALUES (${id}, ${issueId}, ${userId}, ${body}) RETURNING *`
+}
+
+effect function editComment(id: CommentId, body: Text) {
+  const row = try Db.sql.one`UPDATE comments SET body = ${body} WHERE id = ${id} RETURNING *`
+  if (Option.isNone(row)) throw new CommentNotFound({ id })
+  return row.value
+}
+
+effect function deleteComment(id: CommentId) {
+  const row = try Db.sql.one`DELETE FROM comments WHERE id = ${id} RETURNING id`
+  if (Option.isNone(row)) throw new CommentNotFound({ id })
+}
+
+// The scope measures every transaction, including failures and interruptions.
+effect function transaction<A, E, R>(work: A!E!R) {
+  const start = try Clock.currentTimeMillis
+  defer { try Effect.logDebug("tracker transaction", (try Clock.currentTimeMillis) - start) }
+  const sql = try SqlClient.SqlClient
+  return try sql.withTransaction(work)
+}
+
+function run<A, E, R>(work: A!E!R) {
+  return Effect.scoped(transaction(work)).pipe(
+    Effect.catchIf((e): e is Extract<typeof e, SqlError.SqlError | Cause.NoSuchElementError> =>
+      SqlError.isSqlError(e) || Cause.isNoSuchElementError(e), Effect.die)
+  )
+}
+
+export const handlers = HttpApiBuilder.group(TrackerApi, "TrackerApi", h => h
+  .handle("health", () => run(Db.sql.oneOrFail`SELECT COUNT(*) AS total FROM issues`))
+  .handle("projects", () => run(Db.sql`SELECT * FROM projects ORDER BY name, id`))
+  .handle("createProject", ({ payload }) => run(createProject(payload)))
+  .handle("renameProject", ({ params, payload }) => run(renameProject(params.id, payload.name)))
+  .handle("deleteProject", ({ params }) => run(deleteProject(params.id)))
+  .handle("issues", ({ params, query }) => run(listIssues(params.id, query.status)))
+  .handle("createIssue", ({ params, payload }) => run(createIssue(params.id, payload)))
+  .handle("issue", ({ params }) => run(issue(params.id)))
+  .handle("transition", ({ params, payload }) => run(transition(params.id, payload.status)))
+  .handle("deleteIssue", ({ params }) => run(deleteIssue(params.id)))
+  .handle("comments", ({ params }) => run(comments(params.id)))
+  .handle("comment", ({ params, payload }) => run(comment(params.id, payload.body)))
+  .handle("editComment", ({ params, payload }) => run(editComment(params.id, payload.body)))
+  .handle("deleteComment", ({ params }) => run(deleteComment(params.id))))
