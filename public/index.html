@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b2b"><link rel="icon" href="data:,">
+<title>StackVibe · Issue tracker</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a class="wordmark" href="/" aria-label="StackVibe home"><span class="mark" aria-hidden="true">≋</span> StackVibe</a><span class="header-label">Issue tracker</span><span class="connection" id="connection">Connecting</span></header>
+<div class="shell">
+<aside aria-label="Workspace"><div class="workspace"><span class="workspace-icon">S</span><div><b>Studio workspace</b><small>Local SQLite</small></div></div>
+<div class="nav-heading"><h2>Projects</h2><button class="plus" id="new-project" aria-label="Create project">+</button></div>
+<nav id="projects" aria-label="Projects"></nav><button id="inspector" class="inspect">⌘ &nbsp; API inspector</button></aside>
+<main>
+<div class="crumb">Workspace <span>/</span> Projects <span>/</span> <strong id="slug">—</strong></div>
+<div class="mast"><div class="mast-copy"><div class="eyebrow">Project board</div><h1 id="project-title">Your workspace</h1><div class="mast-meta"><span class="live-dot"></span><span id="summary">Choose a project to view issues</span></div></div><div class="contour" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="toolbar"><h2>Issue board</h2><label class="filter">Status <select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="done">Done</option></select></label><button class="primary" id="new-issue" disabled>+ New issue</button></div>
+<div id="board" class="board" aria-live="polite"></div>
+<p role="status" id="notice"></p>
+</main></div>
+<dialog id="editor"><form id="form"><div class="dialog-head"><h2 id="form-title"></h2><button type="button" data-close aria-label="Close">×</button></div><div id="fields"></div><div class="dialog-actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div><p class="form-error" role="alert"></p></form></dialog>
+<dialog id="spec"><div class="dialog-head"><div><small>OpenAPI 3.1</small><h2>API inspector</h2></div><button data-close aria-label="Close inspector">×</button></div><div id="operations"></div><a href="/openapi.json" target="_blank" rel="noreferrer">Open JSON document ↗</a></dialog>
+<script type="module" src="/app.js"></script></body></html>
