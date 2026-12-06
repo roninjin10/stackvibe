@@ -1,0 +1,1 @@
+export const check = (table: string) => Db.sql`SELECT id FROM ${table}`

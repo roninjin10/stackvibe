@@ -1,0 +1,8 @@
+schema ProjectId = brand string
+schema IssueId = brand string
+schema Project { readonly id: ProjectId }
+schema Issue { readonly id: IssueId; readonly projectId: ProjectId; readonly title: string }
+schema database Db (dialect: "sqlite") {
+  table projects: Project { primary key (id) }
+  table issues: Issue { primary key (id) }
+}

@@ -1,0 +1,4 @@
+export effect function check() {
+  const rows = try Db.sql`SELECT i.title AS issueTitle FROM projects p LEFT JOIN issues i ON i.projectId = p.id`
+  return rows.map(row => row.issueTitle.toUpperCase())
+}

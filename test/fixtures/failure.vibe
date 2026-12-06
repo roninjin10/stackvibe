@@ -1,0 +1,2 @@
+error Missing
+export effect function check(): number!! { throw new Missing() }

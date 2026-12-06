@@ -1,0 +1,2 @@
+schema Priority = int where 1..5
+export const check = Priority.make(6)

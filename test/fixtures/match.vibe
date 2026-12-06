@@ -1,0 +1,1 @@
+export function check(s: "open" | "done") { return match (s) { when "open": 1; } }

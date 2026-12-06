@@ -1,0 +1,68 @@
+[
+  {
+    "id": "control",
+    "case": "Valid bound ID",
+    "vibe": null,
+    "ts": null
+  },
+  {
+    "id": "column",
+    "case": "Column typo in SQL text",
+    "vibe": "EK8003",
+    "ts": null
+  },
+  {
+    "id": "identifier",
+    "case": "Dynamic table identifier",
+    "vibe": "EK8005",
+    "ts": null
+  },
+  {
+    "id": "sql-brand",
+    "case": "Wrong ID in bound SQL",
+    "vibe": "EK8006",
+    "ts": null
+  },
+  {
+    "id": "builder-brand",
+    "case": "Wrong ID in query builder",
+    "vibe": "EK8006",
+    "ts": "TS2769"
+  },
+  {
+    "id": "null-join",
+    "case": "Dereference optional join column",
+    "vibe": "TS18047",
+    "ts": "TS18047"
+  },
+  {
+    "id": "no-schema",
+    "case": "Type-only API output",
+    "vibe": "EK7806",
+    "ts": "TS2693"
+  },
+  {
+    "id": "failure",
+    "case": "Unaccounted failure channel",
+    "vibe": "EK9201",
+    "ts": null
+  },
+  {
+    "id": "throw",
+    "case": "Throw from a plain function",
+    "vibe": "EK0401",
+    "ts": null
+  },
+  {
+    "id": "match",
+    "case": "Missing inferred match arm",
+    "vibe": "EK4701",
+    "ts": null
+  },
+  {
+    "id": "range",
+    "case": "Out-of-range literal",
+    "vibe": "EK7704",
+    "ts": null
+  }
+]

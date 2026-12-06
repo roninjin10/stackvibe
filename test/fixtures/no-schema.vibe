@@ -1,0 +1,2 @@
+interface Plain { name: string }
+export api Broken { GET "/plain" -> Plain }

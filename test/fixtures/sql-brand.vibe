@@ -1,0 +1,1 @@
+export const check = (id: ProjectId) => Db.sql`SELECT title FROM issues WHERE id = ${id}`

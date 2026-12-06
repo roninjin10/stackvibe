@@ -1,0 +1,1 @@
+export const check = Db.sql`SELECT titel FROM issues`
