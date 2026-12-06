@@ -1,0 +1,26 @@
+{
+  "name": "stackvibe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "bin": {
+    "stackvibe": "bin/stackvibe.mjs"
+  },
+  "dependencies": {
+    "effect": "4.1.6",
+    "@effect/platform-node": "4.1.6",
+    "@effect/sql-sqlite-node": "4.1.6",
+    "vibelang-runtime": "0.0.16"
+  },
+  "devDependencies": {
+    "vibelang": "0.0.16",
+    "@types/node": "^24",
+    "typescript": "^6.0.0"
+  },
+  "overrides": {
+    "@effect/platform-node-shared": "4.1.6"
+  }
+}

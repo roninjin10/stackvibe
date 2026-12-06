@@ -1,0 +1,21 @@
+import { OpenApi } from "effect/http-api"
+import { SqlClient } from "effect/sql"
+import { SqliteClient } from "@effect/sql-sqlite-node"
+
+export brand RuntimeLabel = string where (s) => s.length > 0
+export schema ProjectId = brand string
+export schema Priority = int where 1..5
+export schema Project { readonly id: ProjectId; readonly priority: Priority }
+export schema database Db (dialect: "sqlite") { table projects: Project { primary key (id) } }
+export api ProbeApi { GET "/projects" as list -> ReadonlyArray<Project> }
+
+export effect function probe(id: ProjectId, priority: Priority) {
+  const sql = try SqlClient.SqlClient
+  try sql`CREATE TABLE projects (id TEXT PRIMARY KEY, priority INTEGER NOT NULL)`
+  defer try Console.log("scope closed")
+  const row = try Db.sql.oneOrFail`INSERT INTO projects (id, priority) VALUES (${id}, ${priority}) RETURNING id, priority`
+  return row
+}
+const program = Effect.scoped(probe(ProjectId.make("project-a"), Priority.make(3)))
+export const spec = OpenApi.fromApi(ProbeApi)
+export const run = Effect.provide(program, SqliteClient.layer({ filename: ":memory:" }))
