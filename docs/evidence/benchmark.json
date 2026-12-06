@@ -1,0 +1,343 @@
+{
+  "encoding": "o200k_base",
+  "versions": {
+    "vibe": "VibeLang 0.0.16 (TypeScript 7.1.0-dev)",
+    "tsc": "Version 6.0.3",
+    "tokenizer": "1.0.21"
+  },
+  "rows": {
+    "human": {
+      "files": [
+        {
+          "path": "app-vibe/identity.ts",
+          "lines": 6,
+          "tokens": 31,
+          "sha256": "6e5515cf1f22ccd200bbdf07409c4ff518cd71019b75ef85c4d983011cd9e329"
+        },
+        {
+          "path": "app-vibe/server.ts",
+          "lines": 32,
+          "tokens": 362,
+          "sha256": "a8a815740ad5bc8c182104205708cc42c73c764c7a44e213f3dddad98c0f87f0"
+        },
+        {
+          "path": "app-vibe/tracker.d.ts",
+          "lines": 1,
+          "tokens": 8,
+          "sha256": "efa13442d8b959b6623d007be787d54a2e26658f6e932d891ae314ab03e1d3ad"
+        },
+        {
+          "path": "app-vibe/tracker.vibe",
+          "lines": 182,
+          "tokens": 2402,
+          "sha256": "452127a810115d2e18647c67d699c0b2d82d0a2105ac45774c18e2a0d87d609e"
+        }
+      ],
+      "fileCount": 4,
+      "lines": 221,
+      "tokens": 2803,
+      "runtimeDependencies": [
+        "@effect/platform-node",
+        "@effect/sql-sqlite-node",
+        "effect",
+        "vibelang-runtime"
+      ],
+      "directDependencies": 4
+    },
+    "machine": {
+      "files": [
+        {
+          "path": "app-vibe/identity.ts",
+          "lines": 6,
+          "tokens": 31,
+          "sha256": "6e5515cf1f22ccd200bbdf07409c4ff518cd71019b75ef85c4d983011cd9e329"
+        },
+        {
+          "path": "app-vibe/server.ts",
+          "lines": 32,
+          "tokens": 362,
+          "sha256": "a8a815740ad5bc8c182104205708cc42c73c764c7a44e213f3dddad98c0f87f0"
+        },
+        {
+          "path": "app-vibe/tracker.d.ts",
+          "lines": 1,
+          "tokens": 8,
+          "sha256": "efa13442d8b959b6623d007be787d54a2e26658f6e932d891ae314ab03e1d3ad"
+        },
+        {
+          "path": "app-vibe/tracker.vibe",
+          "lines": 182,
+          "tokens": 2210,
+          "sha256": "7dd699cb50d1e639222621a11771002d8fc04e9640da486f3513f19335b8f534"
+        }
+      ],
+      "fileCount": 4,
+      "lines": 221,
+      "tokens": 2611,
+      "runtimeDependencies": [
+        "@effect/platform-node",
+        "@effect/sql-sqlite-node",
+        "effect",
+        "vibelang-runtime"
+      ],
+      "directDependencies": 4
+    },
+    "stack": {
+      "files": [
+        {
+          "path": "app-vibe/identity.ts",
+          "lines": 6,
+          "tokens": 31,
+          "sha256": "6e5515cf1f22ccd200bbdf07409c4ff518cd71019b75ef85c4d983011cd9e329"
+        },
+        {
+          "path": "app-vibe/server.ts",
+          "lines": 32,
+          "tokens": 362,
+          "sha256": "a8a815740ad5bc8c182104205708cc42c73c764c7a44e213f3dddad98c0f87f0"
+        },
+        {
+          "path": "app-vibe/tracker.d.ts",
+          "lines": 1,
+          "tokens": 8,
+          "sha256": "efa13442d8b959b6623d007be787d54a2e26658f6e932d891ae314ab03e1d3ad"
+        },
+        {
+          "path": "examples/tracker.stack",
+          "lines": 182,
+          "tokens": 2358,
+          "sha256": "9c3edf5ef90c13d311598d776cd6952003f9f18630e8a30cd01db7911c032eba"
+        }
+      ],
+      "fileCount": 4,
+      "lines": 221,
+      "tokens": 2759,
+      "runtimeDependencies": [
+        "@effect/platform-node",
+        "@effect/sql-sqlite-node",
+        "effect",
+        "vibelang-runtime"
+      ],
+      "directDependencies": 4
+    },
+    "ts": {
+      "files": [
+        {
+          "path": "app-ts-baseline/api.ts",
+          "lines": 105,
+          "tokens": 2191,
+          "sha256": "f6fe5900cc982c900147ff98c957c9f56c9f97718ec4979f669be9a3f9004082"
+        },
+        {
+          "path": "app-ts-baseline/client.ts",
+          "lines": 4,
+          "tokens": 39,
+          "sha256": "8ad339dcb7700d323119b807cf0fce9d43793019152e03ef0db0e3da424d1bc4"
+        },
+        {
+          "path": "app-ts-baseline/db.ts",
+          "lines": 34,
+          "tokens": 429,
+          "sha256": "b845ec5f946badfd693a45299e3d77ec18278ee8dcd49f04da9d34388c75a3bd"
+        },
+        {
+          "path": "app-ts-baseline/domain.ts",
+          "lines": 23,
+          "tokens": 456,
+          "sha256": "b398c376820604388abbf189d105b1b066fb4ef99f32bacec410f9f22b85674d"
+        },
+        {
+          "path": "app-ts-baseline/server.ts",
+          "lines": 7,
+          "tokens": 127,
+          "sha256": "bcc28f0701906af1e562eee4d4f9767551d649fb817495b9f23990bf5010c29a"
+        }
+      ],
+      "fileCount": 5,
+      "lines": 173,
+      "tokens": 3242,
+      "runtimeDependencies": [
+        "@hono/node-server",
+        "@hono/zod-openapi",
+        "better-sqlite3",
+        "drizzle-orm",
+        "hono",
+        "zod"
+      ],
+      "directDependencies": 6
+    },
+    "shared": {
+      "files": [
+        {
+          "path": "shared/assets.ts",
+          "lines": 15,
+          "tokens": 166,
+          "sha256": "ad3f9a32f3a649b5306f23e07dfe16b625fafbdf4207e3110901c08eaae80436"
+        },
+        {
+          "path": "shared/schema.sql",
+          "lines": 18,
+          "tokens": 200,
+          "sha256": "d1a6c50bdb15b7c58c38eb774e26b6edacf15bedbb05c8856368e1785d134ec6"
+        },
+        {
+          "path": "public/index.html",
+          "lines": 23,
+          "tokens": 734,
+          "sha256": "d5a5497d78e067f0d9c92511bb1f327c388584c3ed6f2d52f84e15b656b16c0a"
+        },
+        {
+          "path": "public/style.css",
+          "lines": 4,
+          "tokens": 2305,
+          "sha256": "a5b07ba0be1c6db04d304a842c95cd8811f3dcba200caef8926558b84fb0d119"
+        },
+        {
+          "path": "public/app.js",
+          "lines": 116,
+          "tokens": 1571,
+          "sha256": "0c251f747a217257c3789530a94cfa534d0e0dcad1c080773a2ac47488c97792"
+        }
+      ],
+      "fileCount": 5,
+      "lines": 176,
+      "tokens": 4976,
+      "runtimeDependencies": [],
+      "directDependencies": 0
+    },
+    "slice": {
+      "files": [
+        {
+          "path": "examples/milestones.stack",
+          "lines": 24,
+          "tokens": 310,
+          "sha256": "0dca094b23f6ca004c191c82c4c90345e2450618a1b78621b337c4fca9f3b344"
+        }
+      ],
+      "fileCount": 1,
+      "lines": 24,
+      "tokens": 310,
+      "runtimeDependencies": [],
+      "directDependencies": 0
+    }
+  },
+  "matrix": [
+    {
+      "id": "control",
+      "case": "Valid bound ID",
+      "vibe": "passes",
+      "ts": "passes"
+    },
+    {
+      "id": "column",
+      "case": "Column typo in SQL text",
+      "vibe": "EK8003",
+      "ts": "passes"
+    },
+    {
+      "id": "identifier",
+      "case": "Dynamic table identifier",
+      "vibe": "EK8005",
+      "ts": "passes"
+    },
+    {
+      "id": "sql-brand",
+      "case": "Wrong ID in bound SQL",
+      "vibe": "EK8006",
+      "ts": "passes"
+    },
+    {
+      "id": "builder-brand",
+      "case": "Wrong ID in query builder",
+      "vibe": "EK8006",
+      "ts": "TS2769"
+    },
+    {
+      "id": "null-join",
+      "case": "Dereference optional join column",
+      "vibe": "TS18047",
+      "ts": "TS18047"
+    },
+    {
+      "id": "no-schema",
+      "case": "Type-only API output",
+      "vibe": "EK7806",
+      "ts": "TS2693"
+    },
+    {
+      "id": "failure",
+      "case": "Unaccounted failure channel",
+      "vibe": "EK9201",
+      "ts": "passes"
+    },
+    {
+      "id": "throw",
+      "case": "Throw from a plain function",
+      "vibe": "EK0401",
+      "ts": "passes"
+    },
+    {
+      "id": "match",
+      "case": "Missing inferred match arm",
+      "vibe": "EK4701",
+      "ts": "passes"
+    },
+    {
+      "id": "range",
+      "case": "Out-of-range literal",
+      "vibe": "EK7704",
+      "ts": "passes"
+    }
+  ],
+  "samplesMs": {
+    "vibe": {
+      "cold": [
+        662,
+        709,
+        700,
+        684,
+        673
+      ],
+      "warm": [
+        659,
+        695,
+        618,
+        666,
+        701
+      ]
+    },
+    "ts": {
+      "cold": [
+        2196,
+        2215,
+        2251,
+        2143,
+        2224
+      ],
+      "warm": [
+        954,
+        1009,
+        1014,
+        934,
+        903
+      ]
+    }
+  },
+  "medianMs": {
+    "vibe": {
+      "cold": 684,
+      "warm": 666
+    },
+    "ts": {
+      "cold": 2215,
+      "warm": 954
+    }
+  },
+  "environment": {
+    "node": "v24.22.2",
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 4,
+    "cpu": "AMD EPYC"
+  }
+}

@@ -24,3 +24,7 @@ try {
   assert.match(proc.stderr,/broken\.stack\(2,\d+\): error TS2339/)
 } finally { rmSync(dir,{recursive:true,force:true}) }
 console.log("Dialect lowering, segments, CRLF, template trivia and mapped compiler diagnostics passed")
+
+const tracker = readFileSync("examples/tracker.stack","utf8")
+const core = readFileSync("app-vibe/tracker.vibe","utf8")
+assert.equal(lower({fileName:"examples/tracker.stack",source:tracker}).code.replace('"../app-vibe/identity.js"','"./identity.js"'),core)

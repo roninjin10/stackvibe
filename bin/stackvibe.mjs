@@ -49,7 +49,7 @@ function compile(file, emit) {
 function build() {
   run(tool("vibe"), ["-p","."])
   run(tool("tsc"), ["-p","app-ts-baseline"])
-  compile(join(root, "examples/milestones.stack"), true)
+  for (const file of ["milestones","tracker"]) compile(join(root, "examples/"+file+".stack"), true)
 }
 try {
   if (extra.length || (input && !["lower","check","build"].includes(command))) throw Error("Unexpected arguments")
@@ -61,7 +61,7 @@ try {
         run(tool("vibe"), ["--noEmit","-p","."])
         run(tool("tsc"), ["--noEmit","-p","app-ts-baseline"])
         run(tool("tsc"), ["--noEmit","-p","src"])
-        compile(join(root, "examples/milestones.stack"), false)
+        for (const file of ["milestones","tracker"]) compile(join(root, "examples/"+file+".stack"), false)
       }
       break
     case "build": if (input) compile(input,true); else build(); break

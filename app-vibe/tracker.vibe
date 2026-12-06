@@ -7,7 +7,8 @@ export schema IssueId = brand string
 export schema UserId = brand string
 export schema CommentId = brand string
 export schema IssueTitle = brand string where /^(?=.*\S).{1,120}$/
-export schema Slug = string where /^[a-z0-9]+(-[a-z0-9]+)*$/
+export brand SlugText = string where (s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)
+export schema Slug = string where (s) => s is SlugText
 export schema Priority = int where 1..5
 export schema Status = "open" | "in_progress" | "done"
 export schema Text = string where /^(?=[\s\S]*\S)[\s\S]{1,1000}$/
