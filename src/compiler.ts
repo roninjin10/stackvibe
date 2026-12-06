@@ -18,8 +18,12 @@ type Form = keyof typeof forms
 function candidates(text: string): Set<number> {
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text)
   const positions = new Set<number>(), templates: number[] = []
-  let depth = 0
+  let depth = 0, previous = ""
+  const regexAfter = new Set(["","=","(","[","{",",",":",";","=>","return","throw","case","where","!","?","&&","||","??"])
   for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+    if (token >= ts.SyntaxKind.FirstTriviaToken && token <= ts.SyntaxKind.LastTriviaToken) continue
+    if (token === ts.SyntaxKind.SlashToken && regexAfter.has(previous)) token = scanner.reScanSlashToken()
+    previous = scanner.getTokenText()
     if (token === ts.SyntaxKind.TemplateHead) { templates.push(depth); continue }
     if (token === ts.SyntaxKind.CloseBraceToken && templates.at(-1) === depth) {
       if (scanner.reScanTemplateToken(false) === ts.SyntaxKind.TemplateTail) templates.pop()

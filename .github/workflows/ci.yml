@@ -22,7 +22,7 @@ jobs:
       - name: Typecheck and compile apps and slices
         run: npm run check && npm run build
       - name: Verify lowering and original source locations
-        run: node test/lower.mjs
+        run: node test/lower.mjs && node test/linked.mjs
       - name: Run both SQLite HTTP contracts
         run: node test/contract.mjs
       - name: Check declarations and execute a stock TypeScript consumer

@@ -19,7 +19,7 @@ Each declaration begins on its own line. `query` and `command` name developer in
 
 Import `lower` from `src/compiler.ts` to use the pure synchronous lowerer. Its input is `{ fileName, source }`. Its output contains `code`, `diagnostics` and `segments`. Lines and columns are one-based UTF-16 offsets, matching TypeScript. A segment describes a copied run with `line`, `column` and `length` on both sides. Added keywords fall back to column one of their original line. CRLF and final-newline presence are preserved.
 
-VIP-84 describes a proposed project-file integration. StackVibe implements its lowering interface and provides the file orchestration itself. The CLI checks a temporary sibling `.stack.vibe` module, keeps relative imports working, remaps compiler locations and removes generated check files. An existing sibling is protected by exclusive creation. Build artifacts go under `.stackvibe/build`. For custom slices invoke the CLI from the source project's root with its dependencies installed. Use explicit `.vibe` imports for other Vibe modules.
+VIP-84 describes a proposed project-file integration. StackVibe implements its lowering interface and provides the file orchestration itself. The CLI checks a temporary sibling `.stack.vibe` module, keeps relative imports working, remaps compiler locations and removes generated check files. An existing sibling is protected by exclusive creation. Emitted source maps point back to the original slice and translate copied columns through its segments. Build artifacts go under `.stackvibe/build`. For custom slices invoke the CLI from the source project's root with its dependencies installed. Use explicit `.vibe` imports for other Vibe modules.
 
 ## CLI
 
@@ -36,3 +36,15 @@ VIP-84 describes a proposed project-file integration. StackVibe implements its l
 The API serves typed path IDs, JSON bodies and an optional issue status query. Create endpoints return 201, deletion returns an empty 204, missing resources return 404, duplicate slugs return 409 and forbidden transitions return 422. Invalid request data returns 400. Inspect `/openapi.json` for all paths and types. IDs are opaque branded strings. The SQLite migration and server startup adapters live alongside both implementations for inspection.
 
 [API declarations](https://github.com/smithersai/vibelang/blob/vibe/docs/user/src/vibelang-features/135-api-declarations.md) · [Typed SQL](https://github.com/smithersai/vibelang/blob/vibe/docs/user/src/vibelang-features/typed-sql.md) · [Project file types proposal](https://github.com/smithersai/vibelang/blob/vibe/docs/design/vips/0084-project-file-types.md)
+
+## Use the toolkit from another project
+
+Run `npm ci && npm link` in the StackVibe checkout. In a Node ESM project with `effect@4.1.6` and `vibelang-runtime@0.0.16` installed, run `npm link stackvibe`. The linked checkout supplies the compiler. Run `stackvibe check feature.stack` and `stackvibe build feature.stack` from your project root. The emitted module is under your project's `.stackvibe/build`.
+
+```ts
+import { lower, type LowerOutput } from "stackvibe/lower"
+
+const result: LowerOutput = lower({ fileName: "issue.stack", source: "id IssueId\n" })
+```
+
+The package export points at the ESM module and declarations emitted by the install's prepare step. The showcase, benchmark and screenshot commands are run from the StackVibe checkout.

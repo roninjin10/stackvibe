@@ -12,7 +12,6 @@
   "devDependencies": {
     "vibelang": "0.0.16",
     "@types/node": "^24",
-    "typescript": "^6.0.0",
     "@types/better-sqlite3": "^7.6.13",
     "playwright": "1.65.2",
     "js-tiktoken": "1.0.21"
@@ -28,6 +27,18 @@
     "build": "node bin/stackvibe.mjs build",
     "check": "node bin/stackvibe.mjs check",
     "dev": "node bin/stackvibe.mjs dev",
-    "bench": "node bin/stackvibe.mjs bench"
+    "bench": "node bin/stackvibe.mjs bench",
+    "prepare": "tsc -p src"
+  },
+  "description": "A typed VibeLang SQLite tracker, full-stack slice compiler and measured TypeScript comparison",
+  "exports": {
+    "./lower": {
+      "types": "./dist/toolkit/compiler.d.ts",
+      "import": "./dist/toolkit/compiler.js"
+    }
+  },
+  "dependencies": {
+    "@jridgewell/sourcemap-codec": "1.5.5",
+    "typescript": "^6.0.0"
   }
 }

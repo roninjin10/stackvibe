@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process"
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, unlinkSync } from "node:fs"
-import { join, resolve, dirname, relative, basename, extname } from "node:path"
+import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, unlinkSync } from "node:fs"
+import { join, resolve, dirname, relative, sep, basename, extname } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { lower, sourceColumn } from "../src/compiler.ts"
+import { decode, encode } from "@jridgewell/sourcemap-codec"
+import { lower, sourceColumn } from "../dist/toolkit/compiler.js"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
 const [command, input, ...extra] = process.argv.slice(2)
@@ -19,9 +20,24 @@ function read(file) {
   if (result.diagnostics.length) throw Error(result.diagnostics.map(d => `${file}(${d.line},${d.column}): ${d.code} ${d.message}`).join("\n"))
   return result
 }
+function mapSlice(path, lowered, source, segments) {
+  if (!existsSync(path)) return
+  const map = JSON.parse(readFileSync(path, "utf8"))
+  const index = map.sources.findIndex(name => resolve(dirname(path), map.sourceRoot || ".", name) === lowered)
+  if (index < 0) return
+  const lines = decode(map.mappings)
+  for (const line of lines) for (const segment of line) {
+    if (segment.length >= 4 && segment[1] === index)
+      segment[3] = sourceColumn(segments, segment[2]+1, segment[3]+1)-1
+  }
+  map.sources[index] = relative(resolve(dirname(path), map.sourceRoot || "."), source).split(sep).join("/")
+  if (map.sourcesContent) map.sourcesContent[index] = readFileSync(source, "utf8")
+  map.mappings = encode(lines)
+  writeFileSync(path, JSON.stringify(map))
+}
 function compile(file, emit) {
   const name = resolve(file), result = read(name)
-  const dir = join(root, ".stackvibe")
+  const dir = resolve(".stackvibe")
   mkdirSync(dir, { recursive: true })
   const tmp = mkdtempSync(join(dir, "check-"))
   const lowered = name + ".vibe"
@@ -31,8 +47,10 @@ function compile(file, emit) {
     writeFileSync(lowered, result.code, { flag: "wx" }); created = true
     const out = join(dir, "build")
     const cfg = join(tmp, "tsconfig.json")
-    writeFileSync(cfg, JSON.stringify({ extends: join(root, "tsconfig.json"),
-      compilerOptions: { noEmit: !emit, rootDir: process.cwd(), outDir: out }, include: [], files: [lowered],
+    const project = resolve("tsconfig.json")
+    const localConfig = existsSync(project)
+    writeFileSync(cfg, JSON.stringify({ extends: localConfig ? project : join(root, "tsconfig.json"),
+      compilerOptions: { ...(localConfig ? {} : { types: [] }), noEmit: !emit, rootDir: process.cwd(), outDir: out }, include: [], files: [lowered],
       vibe: { sidecarDir: join(tmp, "decl") } }))
     const check = spawnSync(tool("vibe"), ["-p",cfg], { encoding: "utf8" })
     if (check.error) throw check.error
@@ -40,7 +58,11 @@ function compile(file, emit) {
       resolve(path) === lowered ? `${file}(${l},${sourceColumn(result.segments, Number(l), Number(c))})` : all)
     if (outText) process.stderr.write(outText)
     if (check.status !== 0) throw Error("Slice did not compile")
-    if (emit) console.log(relative(process.cwd(), out))
+    if (emit) {
+      const file = join(out, relative(process.cwd(),name))
+      for (const suffix of [".js.map",".d.ts.map"]) mapSlice(file+suffix,lowered,name,result.segments)
+      console.log(relative(process.cwd(), out))
+    }
   } finally {
     if (created) unlinkSync(lowered)
     rmSync(tmp, { recursive: true, force: true })

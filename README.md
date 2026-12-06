@@ -84,8 +84,8 @@ The complete slice includes query, creation and HTTP handlers. Ordinary Vibe rem
 
 | Checker | Cold median | Warm median |
 |---|---:|---:|
-| vibe --noEmit | 737 ms | 725 ms |
-| tsc --noEmit | 2283 ms | 972 ms |
+| vibe --noEmit | 842 ms | 875 ms |
+| tsc --noEmit | 2810 ms | 1211 ms |
 
 <!-- /measure -->
 

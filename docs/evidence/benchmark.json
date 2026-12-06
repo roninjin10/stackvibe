@@ -170,9 +170,9 @@
         },
         {
           "path": "public/style.css",
-          "lines": 4,
-          "tokens": 2305,
-          "sha256": "a5b07ba0be1c6db04d304a842c95cd8811f3dcba200caef8926558b84fb0d119"
+          "lines": 563,
+          "tokens": 3252,
+          "sha256": "264c79c72428fafa8de906a2f548912e3109b78144ecaf370ca5d7080e440556"
         },
         {
           "path": "public/app.js",
@@ -182,8 +182,8 @@
         }
       ],
       "fileCount": 5,
-      "lines": 176,
-      "tokens": 4976,
+      "lines": 735,
+      "tokens": 5923,
       "runtimeDependencies": [],
       "directDependencies": 0
     },
@@ -274,45 +274,45 @@
   "samplesMs": {
     "vibe": {
       "cold": [
-        736,
-        737,
-        733,
-        743,
-        738
+        858,
+        842,
+        848,
+        831,
+        799
       ],
       "warm": [
-        737,
-        668,
-        683,
-        725,
-        735
+        886,
+        883,
+        839,
+        875,
+        841
       ]
     },
     "ts": {
       "cold": [
-        2467,
-        2283,
-        2246,
-        2336,
-        2273
+        2697,
+        2810,
+        2935,
+        2827,
+        2619
       ],
       "warm": [
-        985,
-        918,
-        943,
-        972,
-        978
+        1211,
+        1185,
+        1245,
+        1224,
+        1207
       ]
     }
   },
   "medianMs": {
     "vibe": {
-      "cold": 737,
-      "warm": 725
+      "cold": 842,
+      "warm": 875
     },
     "ts": {
-      "cold": 2283,
-      "warm": 972
+      "cold": 2810,
+      "warm": 1211
     }
   },
   "environment": {
