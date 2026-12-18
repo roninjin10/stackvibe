@@ -5,7 +5,7 @@ description: Build a typed SQLite-backed HTTP vertical slice in VibeLang 0.0.16,
 
 # StackVibe
 
-Start from `examples/milestones.stack` for one slice or `app-vibe/tracker.vibe` for the complete SQLite service. Use Node 24.12+ and `npm ci` in the repository root. Run `node bin/stackvibe.mjs prompt` to recover this guide.
+Start from `examples/milestones.stack` for one slice or `app-vibe/tracker.vibe` for the complete SQLite service. Use Node 26.15.1+ and `npm ci` in the repository root. Run `node bin/stackvibe.mjs prompt` to recover this guide.
 
 1. Give each entity a branded ID. Put validation at the schema boundary with `value` / `schema … where`. Define serializable faults with `fault` / `schema error`.
 2. Declare fields once in a record, then bind a table to that record in `store`. Keep the SQLite DDL in sync in `shared/schema.sql`. Write a bound SQL template and select the cardinality with `sql`, `sql.one` or `sql.oneOrFail`. Alias computed columns. Use `sql.in(ids)` for collections.

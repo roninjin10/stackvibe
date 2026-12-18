@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "effect": "4.1.6",
-    "@effect/platform-node": "4.1.6",
-    "@effect/sql-sqlite-node": "4.1.6",
+    "effect": "4.2.1",
+    "@effect/platform-node": "4.2.1",
+    "@effect/sql-sqlite-node": "4.2.1",
     "vibelang-runtime": "0.0.16"
   }
 }

@@ -4,20 +4,20 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24.12"
+    "node": ">=26.15.1"
   },
   "bin": {
     "stackvibe": "bin/stackvibe.mjs"
   },
   "devDependencies": {
     "vibelang": "0.0.16",
-    "@types/node": "^24",
-    "@types/better-sqlite3": "^7.6.13",
-    "playwright": "1.65.2",
+    "@types/node": "^26.6.12",
+    "@types/better-sqlite3": "^9.6.0",
+    "playwright": "1.66.1",
     "js-tiktoken": "1.0.21"
   },
   "overrides": {
-    "@effect/platform-node-shared": "4.1.6"
+    "@effect/platform-node-shared": "4.2.1"
   },
   "workspaces": [
     "app-vibe",
@@ -38,7 +38,7 @@
     }
   },
   "dependencies": {
-    "@jridgewell/sourcemap-codec": "1.5.5",
-    "typescript": "^6.0.0"
+    "@jridgewell/sourcemap-codec": "1.6.0",
+    "typescript": "^6.0.3"
   }
 }

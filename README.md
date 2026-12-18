@@ -8,7 +8,7 @@ StackVibe is a runnable SQLite issue tracker and a small language for writing fu
 
 ## Run the tracker
 
-Use Node 24.12 or later in the checkout.
+Use Node 26.15.1 or later in the checkout.
 
 ```sh
 npm ci
