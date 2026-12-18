@@ -147,25 +147,25 @@
         {
           "path": "public/index.html",
           "lines": 23,
-          "tokens": 734,
-          "sha256": "d5a5497d78e067f0d9c92511bb1f327c388584c3ed6f2d52f84e15b656b16c0a"
+          "tokens": 750,
+          "sha256": "20eab2dedd5b5f8fa80fb2ba1037e4059a0e2c48aa28f20170fb148bbd1bf316"
         },
         {
           "path": "public/style.css",
-          "lines": 563,
-          "tokens": 3252,
-          "sha256": "264c79c72428fafa8de906a2f548912e3109b78144ecaf370ca5d7080e440556"
+          "lines": 635,
+          "tokens": 3690,
+          "sha256": "5eb78bd8f81c9f6c77c2bd64de53e2537292c99a051e5629c2a8f74cf49ccd3f"
         },
         {
           "path": "public/app.js",
-          "lines": 116,
-          "tokens": 1571,
-          "sha256": "0c251f747a217257c3789530a94cfa534d0e0dcad1c080773a2ac47488c97792"
+          "lines": 117,
+          "tokens": 1588,
+          "sha256": "1568c94edae450a9decf1110b2cf7b272ec58ff64e32db11cb3e6cd832686570"
         }
       ],
       "fileCount": 5,
-      "lines": 735,
-      "tokens": 5923,
+      "lines": 808,
+      "tokens": 6394,
       "runtimeDependencies": [],
       "directDependencies": 0
     },
