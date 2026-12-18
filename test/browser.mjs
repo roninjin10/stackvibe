@@ -44,6 +44,8 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".lane").length===1 && !document.querySelector(".card"))
   await page.getByLabel("Filter by status").selectOption("in_progress")
   await page.getByRole("heading",{name:title}).waitFor()
+  assert.equal(await page.locator(".lane").evaluate(lane => lane.clientWidth >= lane.parentElement.clientWidth - 2),true)
+  assert.equal(await page.locator("#projects [aria-current]").innerText(),"Release engineering")
   await page.reload()
   await page.locator(".in_progress").getByText(title).waitFor()
   const project = (await (await page.request.get(server.url+"/api/projects")).json())[0]
@@ -79,6 +81,14 @@ try {
   assert.equal(await page.getByRole("heading",{name:title}).count(),0)
   await page.setViewportSize({width:390,height:844})
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth),true)
+  await page.setViewportSize({width:320,height:720})
+  await page.emulateMedia({reducedMotion:"reduce"})
+  await page.getByRole("button",{name:"New issue"}).click()
+  const editor = page.getByRole("dialog",{name:"Create issue"})
+  await editor.waitFor()
+  assert.equal(await editor.evaluate(el=>getComputedStyle(el).animationName),"none")
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true)
+  await page.keyboard.press("Escape")
   assert.deepEqual(errors,[])
   console.log("Chromium", browser.version(), "passed project and issue creation, transition, filter, reload, inspector, deletion and mobile width; zero console/page errors")
 } finally { await browser?.close(); await server.close(); await rm(dir,{recursive:true,force:true}) }

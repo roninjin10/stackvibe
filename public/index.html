@@ -18,6 +18,6 @@
 <div id="board" class="board" aria-live="polite"></div>
 <p role="status" id="notice"></p>
 </main></div>
-<dialog id="editor"><form id="form"><div class="dialog-head"><h2 id="form-title"></h2><button type="button" data-close aria-label="Close">×</button></div><div id="fields"></div><div class="dialog-actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div><p class="form-error" role="alert"></p></form></dialog>
-<dialog id="spec"><div class="dialog-head"><div><small>OpenAPI 3.1</small><h2>API inspector</h2></div><button data-close aria-label="Close inspector">×</button></div><div id="operations"></div><a href="/openapi.json" target="_blank" rel="noreferrer">Open JSON document ↗</a></dialog>
+<dialog id="editor" aria-labelledby="form-title"><form id="form"><div class="dialog-head"><h2 id="form-title"></h2><button type="button" data-close aria-label="Close">×</button></div><div id="fields"></div><div class="dialog-actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save</button></div><p class="form-error" role="alert"></p></form></dialog>
+<dialog id="spec" aria-labelledby="spec-title"><div class="dialog-head"><div><small>OpenAPI 3.1</small><h2 id="spec-title">API inspector</h2></div><button data-close aria-label="Close inspector">×</button></div><div id="operations"></div><a href="/openapi.json" target="_blank" rel="noreferrer">Open JSON document ↗</a></dialog>
 <script type="module" src="/app.js"></script></body></html>

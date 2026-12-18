@@ -20,6 +20,7 @@ async function refreshProjects(preferred = localStorage.getItem("stackvibe.proje
   if (selected) localStorage.setItem("stackvibe.project", selected.id)
   $("#projects").replaceChildren(...projects.map(project => {
     const b = el("button", project.name, "project-link" + (project === selected ? " active" : ""))
+    if (project === selected) b.setAttribute("aria-current", "true")
     b.onclick = () => refreshProjects(project.id).catch(error)
     return b
   }))

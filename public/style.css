@@ -7,6 +7,7 @@
   --line: #d9ded4;
   --muted: #56675e;
   --lime: #d7f381;
+  --focus: #246659;
 }
 * {
   box-sizing: border-box;
@@ -37,7 +38,30 @@ button {
   padding: 8px 12px;
   font-weight: 600;
 }
-button:hover,
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.wordmark:focus-visible {
+  outline-color: var(--lime);
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  select,
+  .card {
+    transition: border-color 150ms, background-color 150ms, box-shadow 150ms;
+  }
+  dialog[open] {
+    animation: reveal 160ms ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+button:hover:not(:disabled),
 select:hover {
   border-color: #81947e;
 }
@@ -177,6 +201,7 @@ small {
   background: transparent;
   font-size: 13px;
   margin-bottom: 4px;
+  overflow-wrap: anywhere;
 }
 .project-link:before {
   content: "";
@@ -185,6 +210,9 @@ small {
   border: 1.5px solid #6b816e;
   border-radius: 3px;
   flex-shrink: 0;
+}
+.project-link:hover {
+  background: #e5ebdd;
 }
 .project-link.active {
   background: #dce6cf;
@@ -203,6 +231,10 @@ main {
   align-items: center;
   gap: 10px;
   margin-bottom: 20px;
+}
+#slug {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .crumb span {
   color: #abb5aa;
@@ -311,7 +343,19 @@ select {
   gap: 13px;
   align-items: start;
 }
+.lane:only-child {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  align-content: start;
+  column-gap: 12px;
+}
+.lane:only-child .lane-head,
+.lane:only-child .empty {
+  grid-column: 1 / -1;
+}
 .lane {
+  min-width: 0;
   background: #ecefe8;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -373,7 +417,8 @@ select {
   overflow-wrap: anywhere;
 }
 .card-foot {
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
   justify-content: space-between;
 }
 .priority {
@@ -390,16 +435,28 @@ select {
   background: #fae8da;
   border-color: #edcfb6;
 }
+.card:hover,
+.card:focus-within {
+  border-color: #91af9d;
+  box-shadow: 0 3px 8px #172e2015;
+}
 .card select {
-  font-size: 10px;
-  padding: 4px;
-  max-width: 92px;
+  font-size: 12px;
+  padding: 5px;
+  max-width: 100%;
 }
 .delete-issue {
-  padding: 1px 2px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 2px;
   color: #647267;
   border: 0;
   font-size: 14px;
+}
+.delete-issue:hover,
+.delete-issue:focus-visible {
+  color: #943721;
+  background: #fbece5;
 }
 .empty {
   color: #68776c;
@@ -494,8 +551,8 @@ body:has(dialog[open]) {
   .lane {
     padding: 8px;
   }
-  .card-foot {
-    flex-wrap: wrap;
+  .card {
+    padding: 10px;
   }
 }
 @media (max-width: 720px) {
@@ -524,11 +581,16 @@ body:has(dialog[open]) {
   }
   nav {
     display: flex;
-    max-width: 70vw;
+    width: 100%;
+    order: 1;
+    padding: 6px;
+    gap: 6px;
     overflow: auto;
   }
   .project-link {
     white-space: nowrap;
+    width: auto;
+    flex: none;
     margin: 0;
   }
   .board {
@@ -557,7 +619,17 @@ body:has(dialog[open]) {
   .contour {
     opacity: 0.6;
   }
+  .plus,
+  .delete-issue,
+  .card select,
+  .project-link {
+    min-height: 40px;
+  }
+  .plus,
+  .delete-issue {
+    min-width: 40px;
+  }
   .card h4 {
-    margin-bottom: 10px;
+    margin-bottom: 14px;
   }
 }
