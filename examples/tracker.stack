@@ -27,6 +27,7 @@ record Issue {
   readonly status: Status
 }
 record Comment { readonly id: CommentId; readonly issueId: IssueId; readonly userId: UserId; readonly body: Text }
+record CommentRow { readonly id: CommentId; readonly issueId: IssueId; readonly userId: UserId; readonly body: Text; readonly position: number }
 record CommentView { readonly id: CommentId; readonly issueId: IssueId; readonly userId: UserId; readonly body: Text; readonly author: string | null }
 record ProjectInput { readonly name: IssueTitle; readonly slug: Slug }
 record IssueInput { readonly title: IssueTitle; readonly priority: Priority }
@@ -44,6 +45,7 @@ store Db (dialect: "sqlite") {
     primary key (id)
     foreign key (projectId) references projects(id)
   }
+  table commentFeed: CommentRow { primary key (id) }
   table comments: Comment {
     primary key (id)
     foreign key (issueId) references issues(id)
@@ -69,7 +71,30 @@ contract TrackerApi {
   DELETE "/comments/:id" as deleteComment (path: { id: CommentId }) -> void @ 204 ! CommentNotFound @ 404
 }
 
+// Vibe's predicate refinements and the HTTP decoder's empty 400 are
+// enforced at runtime but absent from the generated OpenAPI document.
+const title = /^(?=.*\S).{1,120}$/
+const patterns = new Map([
+  ["name", title], ["title", title], ["slug", /^[a-z0-9]+(-[a-z0-9]+)*$/],
+  ["body", /^(?=[\s\S]*\S)[\s\S]{1,1000}$/]
+])
+function describeValidation(node: unknown): void {
+  if (!node || typeof node !== "object") return
+  if ("properties" in node && node.properties && typeof node.properties === "object") {
+    for (const [key, field] of Object.entries(node.properties)) {
+      const rule = patterns.get(key)
+      if (rule && field?.type === "string") field.pattern = rule.source
+    }
+  }
+  if ("responses" in node && node.responses && typeof node.responses === "object" &&
+      ("requestBody" in node || ("parameters" in node && Array.isArray(node.parameters) &&
+        node.parameters.some(p => p.in === "query")))) {
+    Object.assign(node.responses, { 400: { description: "Invalid request. The response body is empty." } })
+  }
+  for (const child of Object.values(node)) describeValidation(child)
+}
 export const openapi = OpenApi.fromApi(TrackerApi)
+describeValidation(openapi)
 export const trackerClient = (baseUrl: string) => HttpApiClient.make(TrackerApi, { baseUrl })
 
 effect function project(id: ProjectId) {
@@ -133,7 +158,7 @@ effect function deleteIssue(id: IssueId) {
 
 effect function comments(id: IssueId) {
   try issue(id)
-  return try Db.sql`SELECT c.id, c.issueId, c.userId, c.body, u.name AS author FROM comments c LEFT JOIN users u ON u.id = c.userId WHERE c.issueId = ${id} ORDER BY c.id`
+  return try Db.sql`SELECT c.id, c.issueId, c.userId, c.body, u.name AS author FROM commentFeed c LEFT JOIN users u ON u.id = c.userId WHERE c.issueId = ${id} ORDER BY c.position`
 }
 
 effect function comment(issueId: IssueId, body: Text) {

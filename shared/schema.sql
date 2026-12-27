@@ -14,5 +14,6 @@ CREATE TABLE IF NOT EXISTS comments (
   id TEXT PRIMARY KEY, issueId TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
   userId TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL
 );
+CREATE VIEW IF NOT EXISTS commentFeed AS SELECT id, issueId, userId, body, rowid AS position FROM comments;
 CREATE INDEX IF NOT EXISTS comments_by_issue ON comments(issueId);
 INSERT OR IGNORE INTO users (id, name) VALUES ('local', 'Local maintainer');

@@ -45,6 +45,8 @@ The Hono implementation registers a Zod path parameter and response schemas, the
 })
 ```
 
+Comment threads follow SQLite insertion order. Both OpenAPI documents describe the string validation patterns and the empty 400 response for invalid bodies and query parameters.
+
 Four tables back 14 operations across projects, issues, comments and health. Both servers enforce the same unique slug, foreign-key cascades, priority range and status transitions. The Vibe implementation also compiles its SQL identifiers, parameters, row types and LEFT JOIN nullability against its database declaration. [Vibe implementation](app-vibe/tracker.vibe) · [TypeScript implementation](app-ts-baseline/api.ts) · [Shared HTTP contract](test/contract.mjs)
 
 ## Write a slice
@@ -77,15 +79,15 @@ The complete slice includes query, creation and HTTP handlers. Ordinary Vibe rem
 
 | Backend source | Files | Lines | o200k_base tokens | Direct runtime deps |
 |---|---:|---:|---:|---:|
-| Vibe · human | 2 | 218 | 2,813 | 4 |
-| Vibe · machine | 2 | 218 | 2,618 | 4 |
-| Full tracker .stack | 2 | 218 | 2,765 | 4 |
-| TypeScript | 5 | 188 | 3,543 | 6 |
+| Vibe · human | 2 | 243 | 3,160 | 4 |
+| Vibe · machine | 2 | 243 | 2,937 | 4 |
+| Full tracker .stack | 2 | 243 | 3,111 | 4 |
+| TypeScript | 5 | 189 | 3,582 | 6 |
 
 | Checker | Cold median | Warm median |
 |---|---:|---:|
-| vibe --noEmit | 813 ms | 819 ms |
-| tsc --noEmit | 2691 ms | 1169 ms |
+| vibe --noEmit | 1954 ms | 1869 ms |
+| tsc --noEmit | 5630 ms | 2288 ms |
 
 <!-- /measure -->
 
