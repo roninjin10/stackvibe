@@ -45,16 +45,26 @@ function sample(seed) {
 
 const replay = process.env.STACKVIBE_SEED
 const seeds = replay === undefined ? Array.from({ length: 512 }, (_, i) => i + 1) : [Number(replay)]
-const { Z3 } = await init()
+const { Z3, em } = await init()
 const config = Z3.mk_config()
 const context = Z3.mk_context(config)
 Z3.del_config(config)
 try {
   const run = async input => {
-    const output = await Z3.eval_smtlib2_string(context, input)
-    const code = Z3.get_error_code(context)
-    assert.equal(code, 0, Z3.get_error_msg(context, code))
-    return output.trim().split(/\r?\n/)
+    // The 5.5.0 wrapper passes a transient ccall string to a worker thread.
+    // Keep the entire UTF-8 expression alive until the worker resolves.
+    const bytes = Buffer.from(input + "\0", "utf8")
+    const ptr = em._malloc(bytes.length)
+    assert.ok(ptr, "could not allocate the SMT-LIB input")
+    try {
+      em.HEAPU8.set(bytes, ptr)
+      const output = await em.async_call(em._async_Z3_eval_smtlib2_string, context, ptr)
+      const code = Z3.get_error_code(context)
+      assert.equal(code, 0, Z3.get_error_msg(context, code))
+      return output.trim().split(/\r?\n/)
+    } finally {
+      em._free(ptr)
+    }
   }
   const model = readFileSync(new URL("../verify/id-columns.smt2", import.meta.url), "utf8")
   assert.deepEqual(await run(model), ["sat", "unsat"])
