@@ -10,11 +10,12 @@
     "stackvibe": "bin/stackvibe.mjs"
   },
   "devDependencies": {
-    "vibelang": "0.0.16",
-    "@types/node": "^26.6.12",
     "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "js-tiktoken": "1.0.21",
     "playwright": "1.66.1",
-    "js-tiktoken": "1.0.21"
+    "vibelang": "0.0.16",
+    "z3-solver": "5.5.0"
   },
   "overrides": {
     "@effect/platform-node-shared": "4.2.1"

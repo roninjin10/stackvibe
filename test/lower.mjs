@@ -58,3 +58,6 @@ for (const bracket of "()[]{}") {
 const division = "let n = 12\nn /= (6 / 2)\nid Next"
 assert.equal(lower({fileName:"division.stack",source:division}).code,
   "let n = 12\nn /= (6 / 2)\nexport schema Next = brand string")
+
+// Check every generated column against the proved id layout.
+await import("./columns.mjs")

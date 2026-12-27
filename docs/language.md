@@ -48,3 +48,9 @@ const result: LowerOutput = lower({ fileName: "issue.stack", source: "id IssueId
 ```
 
 The package export points at the ESM module and declarations emitted by the install's prepare step. The showcase, benchmark and screenshot commands are run from the StackVibe checkout.
+
+## Source positions across line breaks
+
+Lowering keeps LF, CRLF, CR, U+2028 and U+2029 as written. A CRLF counts as one break. Source columns count UTF-16 code units starting at one. In an `id` declaration, indentation, the name and trailing text keep their original columns. Generated text maps to column one. The point after the generated line maps to the end of the source line, including when the name has no trailing text.
+
+Run `node test/columns.mjs` after `npm ci`. The [Z3 model](../verify/id-columns.smt2) proves bounds, copied-column round trips and the generated gaps for arbitrary valid field lengths. The test checks the production lowerer on 512 mixed-line files, including declarations inside template text and comments with supplementary characters. It compares every column of the generated declaration with the model. Token recognition and line splitting are tested by these examples. Replay an individual failure with `STACKVIBE_SEED=17 node test/columns.mjs`, substituting the reported seed.

@@ -40,16 +40,20 @@ function candidates(text: string): Set<number> {
 export function lower({ source }: LowerInput): LowerOutput {
   const starts = candidates(source), segments: Segment[] = [], diagnostics: LowerDiagnostic[] = []
   let offset = 0
-  const code = source.split("\n").map((line, i) => {
+  // Keep the separators themselves so mixed files round-trip and offsets stay
+  // in the UTF-16 coordinates used by the scanner. A CRLF is one line break.
+  const code = source.split(/(\r\n|[\r\n\u2028\u2029])/).map((line, part) => {
     const start = offset
-    offset += line.length + 1
-    const m = /^(\s*)(\w+)([ \t]+)([A-Za-z_$][\w$]*)(.*?)(\r?)$/.exec(line)
+    offset += line.length
+    if (part % 2 === 1) return line
+    const i = part / 2
+    const m = /^(\s*)(\w+)([ \t]+)([A-Za-z_$][\w$]*)(.*)$/.exec(line)
     function copy(column: number, output: number, length: number, anchor = false) {
       if (length || anchor) segments.push({ source: { line: i+1, column: column+1, length },
         lowered: { line: i+1, column: output+1, length } })
     }
     if (!m || !starts.has(start + m[1].length)) { copy(0,0,line.length); return line }
-    const [,indent,word,space,name,tail,cr] = m
+    const [,indent,word,space,name,tail] = m
     const form = word as Form
     // Ordinary uses such as "const query = …" and "query instanceof X" keep their meaning.
     const shape = form === "id" ? /^\s*(?:\/\/.*)?$/ :
@@ -66,8 +70,8 @@ export function lower({ source }: LowerInput): LowerOutput {
     copy(0,0,indent.length); copy(src,prefix.length,name.length)
     // Anchor the end after a generated id suffix even when there is no copied tail.
     copy(src+name.length,prefix.length+name.length+suffix.length,tail.length,!!suffix)
-    return prefix + name + suffix + tail + cr
-  }).join("\n")
+    return prefix + name + suffix + tail
+  }).join("")
   return { code, diagnostics, segments }
 }
 
