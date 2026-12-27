@@ -22,7 +22,8 @@ function candidates(text: string): Set<number> {
   const regexAfter = new Set(["","=","(","[","{",",",":",";","=>","return","throw","case","where","!","?","&&","||","??"])
   for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
     if (token >= ts.SyntaxKind.FirstTriviaToken && token <= ts.SyntaxKind.LastTriviaToken) continue
-    if (token === ts.SyntaxKind.SlashToken && regexAfter.has(previous)) token = scanner.reScanSlashToken()
+    const slash = token === ts.SyntaxKind.SlashToken || token === ts.SyntaxKind.SlashEqualsToken
+    if (slash && regexAfter.has(previous)) token = scanner.reScanSlashToken()
     previous = scanner.getTokenText()
     if (token === ts.SyntaxKind.TemplateHead) { templates.push(depth); continue }
     if (token === ts.SyntaxKind.CloseBraceToken && templates.at(-1) === depth) {

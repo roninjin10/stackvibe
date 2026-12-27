@@ -39,3 +39,22 @@ assert.equal(lower({fileName:"examples/tracker.stack",source:tracker}).code,core
 
 const withRegex = "const brace = /[}]/\nid StillTopLevel\n"
 assert.equal(lower({fileName:"regex.stack",source:withRegex}).code,"const brace = /[}]/\nexport schema StillTopLevel = brand string\n")
+
+// A regex beginning with '=' starts as a slash-equals token. Delimiters inside
+// the pattern must not hide the next declaration or change its source map.
+for (const bracket of "()[]{}") {
+  for (const newline of ["\n","\r\n"]) {
+    const pattern = "/=\\" + bracket + "/"
+    const declaration = "id StillVisible"
+    const first = "const pattern = " + pattern
+    const input = first + newline + declaration
+    const result = lower({fileName:"pattern.stack",source:input})
+    assert.deepEqual(result.diagnostics,[])
+    const lowered = "export schema StillVisible = brand string"
+    assert.equal(result.code,first + newline + lowered,input)
+    assert.equal(sourceColumn(result.segments,2,lowered.indexOf("StillVisible")+1),4)
+  }
+}
+const division = "let n = 12\nn /= (6 / 2)\nid Next"
+assert.equal(lower({fileName:"division.stack",source:division}).code,
+  "let n = 12\nn /= (6 / 2)\nexport schema Next = brand string")
