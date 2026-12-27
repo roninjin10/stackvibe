@@ -84,8 +84,8 @@ The complete slice includes query, creation and HTTP handlers. Ordinary Vibe rem
 
 | Checker | Cold median | Warm median |
 |---|---:|---:|
-| vibe --noEmit | 963 ms | 959 ms |
-| tsc --noEmit | 3348 ms | 1335 ms |
+| vibe --noEmit | 813 ms | 819 ms |
+| tsc --noEmit | 2691 ms | 1169 ms |
 
 <!-- /measure -->
 
@@ -118,6 +118,7 @@ These results come from separate compilations of small broken programs. “passe
 npm run check
 npm run build
 node test/lower.mjs
+node test/linked.mjs
 node scripts/diagnostics.mjs
 node test/contract.mjs
 npx tsc -p test/tsconfig.consumer.json && node test/consumer.mjs

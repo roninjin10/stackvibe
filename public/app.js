@@ -3,8 +3,9 @@ const el = (tag, text, cls) => Object.assign(document.createElement(tag),
   { textContent: text ?? "", className: cls ?? "" })
 const labels = { open: "Open", in_progress: "In progress", done: "Done" }
 const next = { open: "in_progress", in_progress: "done", done: "open" }
-let projects = [], selected, revision = 0
+let projects = [], selected, revision = 0, selection = 0
 const error = err => { $("#notice").textContent = err.message }
+const refreshFailed = err => error(new Error("Saved, but the board could not refresh: " + err.message))
 async function api(path, method = "GET", data) {
   const res = await fetch(path, { method, headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined })
@@ -15,7 +16,10 @@ async function api(path, method = "GET", data) {
   if (res.status !== 204) return res.json()
 }
 async function refreshProjects(preferred = localStorage.getItem("stackvibe.project")) {
-  projects = await api("/api/projects")
+  const version = ++selection
+  const rows = await api("/api/projects")
+  if (version !== selection) return
+  projects = rows
   selected = projects.find(p => p.id === preferred) ?? projects[0]
   if (selected) localStorage.setItem("stackvibe.project", selected.id)
   $("#projects").replaceChildren(...projects.map(project => {
@@ -33,9 +37,12 @@ function card(issue) {
   move.setAttribute("aria-label", "Status for " + issue.title)
   for (const s of [issue.status, next[issue.status]]) move.add(new Option(labels[s], s))
   move.onchange = async () => {
+    const status = move.value
     move.disabled = true
-    try { await api("/api/issues/" + issue.id, "PATCH", { status: move.value }); await refreshBoard() }
-    catch (err) { error(err); move.value = issue.status; move.disabled = false }
+    try { await api("/api/issues/" + issue.id, "PATCH", { status }) }
+    catch (err) { error(err); move.value = issue.status; move.disabled = false; return }
+    try { await refreshBoard() }
+    catch (err) { tile.replaceWith(card({ ...issue, status })); refreshFailed(err) }
   }
   const remove = el("button", "×", "delete-issue")
   remove.setAttribute("aria-label", "Delete " + issue.title)
@@ -52,6 +59,7 @@ async function refreshBoard() {
   const filter = $("#filter").value
   const rows = selected ? await api("/api/projects/" + selected.id + "/issues" + (filter ? "?status=" + filter : "")) : []
   if (version !== revision) return
+  $("#notice").textContent = ""
   $("#new-issue").disabled = !selected
   $("#project-title").textContent = selected?.name ?? "Your workspace"
   $("#slug").textContent = selected?.slug ?? "Overview"
@@ -82,18 +90,21 @@ function editor(kind) {
     e.preventDefault()
     const submit = e.submitter
     submit.disabled = true
+    let refresh
     try {
       const values = Object.fromEntries(new FormData(e.target))
       if (projectMode) {
         const p = await api("/api/projects", "POST", values)
-        $("#filter").value = ""; await refreshProjects(p.id)
+        refresh = () => refreshProjects(p.id)
       } else {
         await api("/api/projects/" + selected.id + "/issues", "POST", { title: values.title, priority: Number(values.priority) })
-        $("#filter").value = ""; await refreshBoard()
+        refresh = refreshBoard
       }
-      $("#editor").close()
-    } catch (err) { $(".form-error").textContent = err.message }
+    } catch (err) { $(".form-error").textContent = err.message; return }
     finally { submit.disabled = false }
+    $("#editor").close()
+    $("#filter").value = ""
+    await refresh().catch(refreshFailed)
   }
   $("#editor").showModal(); first.focus()
 }
@@ -110,6 +121,7 @@ $("#inspector").onclick = async () => {
       row.append(summary, el("pre", JSON.stringify(op, null, 2)))
       return row
     }))
+    $("#notice").textContent = ""
     $("#operations").replaceChildren(...ops); $("#spec").showModal()
   } catch (err) { error(err) }
 }

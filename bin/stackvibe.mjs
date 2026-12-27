@@ -39,6 +39,10 @@ function compile(file, emit) {
   const name = resolve(file), result = read(name)
   const dir = resolve(".stackvibe")
   mkdirSync(dir, { recursive: true })
+  // Ctrl-C also stops the compiler in our process group. Outlive it so that finally
+  // can remove the generated files.
+  const onInterrupt = () => {}
+  process.on("SIGINT", onInterrupt)
   const tmp = mkdtempSync(join(dir, "check-"))
   const lowered = name + ".vibe"
   let created = false
@@ -54,6 +58,7 @@ function compile(file, emit) {
       vibe: { sidecarDir: join(tmp, "decl") } }))
     const check = spawnSync(tool("vibe"), ["-p",cfg], { encoding: "utf8" })
     if (check.error) throw check.error
+    if (check.signal === "SIGINT") throw Object.assign(Error("Interrupted"), { exitCode: 130 })
     const outText = (check.stdout + check.stderr).replace(/^(.+?)\((\d+),(\d+)\)/gm, (all, path, l, c) =>
       resolve(path) === lowered ? `${file}(${l},${sourceColumn(result.segments, Number(l), Number(c))})` : all)
     if (outText) process.stderr.write(outText)
@@ -66,6 +71,7 @@ function compile(file, emit) {
   } finally {
     if (created) unlinkSync(lowered)
     rmSync(tmp, { recursive: true, force: true })
+    process.off("SIGINT", onInterrupt)
   }
 }
 function build() {

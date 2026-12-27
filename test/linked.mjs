@@ -1,8 +1,10 @@
 import assert from "node:assert/strict"
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, symlinkSync, rmSync, existsSync } from "node:fs"
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, symlinkSync, rmSync, existsSync, copyFileSync, readdirSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { spawnSync } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
+import { once } from "node:events"
+import { setTimeout as delay } from "node:timers/promises"
 
 const dir = mkdtempSync(join(tmpdir(),"stackvibe-linked-"))
 const cli = resolve("bin/stackvibe.mjs")
@@ -26,3 +28,38 @@ try {
   run(["--input-type=module","-e",'import {IssueId} from "./.stackvibe/build/feature.stack.js"; if(IssueId.make("a") !== "a") process.exit(1)'])
   console.log("Linked consumer imported the lowerer, checked a slice and ran its emitted ESM module")
 } finally { rmSync(dir,{recursive:true,force:true}) }
+
+// Interrupt the whole process group, as a terminal does for Ctrl-C, while a stub compiler runs.
+const stubbed = mkdtempSync(join(tmpdir(),"stackvibe-interrupt-"))
+let child
+try {
+  for (const folder of ["bin","dist/toolkit","node_modules/.bin","node_modules/@jridgewell"]) mkdirSync(join(stubbed,folder),{recursive:true})
+  for (const file of ["package.json","bin/stackvibe.mjs","dist/toolkit/compiler.js"]) copyFileSync(file,join(stubbed,file))
+  for (const dep of ["typescript","@jridgewell/sourcemap-codec"]) symlinkSync(resolve("node_modules",dep),join(stubbed,"node_modules",dep),"dir")
+  writeFileSync(join(stubbed,"node_modules/.bin/vibe"),"#!/bin/sh\n[ -f slow ] || exit 0\n: > ready\nexec sleep 30\n",{mode:0o755})
+  writeFileSync(join(stubbed,"slow"),"")
+  writeFileSync(join(stubbed,"feature.stack"),"id IssueId\n")
+  const args = [join(stubbed,"bin/stackvibe.mjs"),"check","feature.stack"]
+  child = spawn(process.execPath,args,{cwd:stubbed,detached:true,stdio:"ignore"})
+  const exited = once(child,"exit")
+  for (let i = 0; i < 100 && !existsSync(join(stubbed,"ready")); i++) await delay(100)
+  assert.equal(existsSync(join(stubbed,"ready")),true,"stub compiler did not start")
+  process.kill(-child.pid,"SIGINT")
+  const [code] = await exited
+  assert.equal(existsSync(join(stubbed,"feature.stack.vibe")),false)
+  assert.deepEqual(readdirSync(join(stubbed,".stackvibe")),[])
+  assert.equal(code,130)
+  rmSync(join(stubbed,"slow"))
+  const retry = spawnSync(process.execPath,args,{cwd:stubbed,encoding:"utf8"})
+  assert.equal(retry.status,0,retry.stdout+retry.stderr)
+  const sibling = join(stubbed,"feature.stack.vibe")
+  writeFileSync(sibling,"existing source")
+  const protectedFile = spawnSync(process.execPath,args,{cwd:stubbed,encoding:"utf8"})
+  assert.match(protectedFile.stderr,/EEXIST/)
+  assert.equal(readFileSync(sibling,"utf8"),"existing source")
+  assert.deepEqual(readdirSync(join(stubbed,".stackvibe")),[])
+  console.log("Interrupted check cleaned up, a second check succeeded and an existing sibling was preserved")
+} finally {
+  if (child && child.exitCode === null && child.signalCode === null) process.kill(-child.pid,"SIGKILL")
+  rmSync(stubbed,{recursive:true,force:true})
+}

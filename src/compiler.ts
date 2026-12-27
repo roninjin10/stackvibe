@@ -43,8 +43,8 @@ export function lower({ source }: LowerInput): LowerOutput {
     const start = offset
     offset += line.length + 1
     const m = /^(\s*)(\w+)([ \t]+)([A-Za-z_$][\w$]*)(.*?)(\r?)$/.exec(line)
-    function copy(column: number, output: number, length: number) {
-      if (length) segments.push({ source: { line: i+1, column: column+1, length },
+    function copy(column: number, output: number, length: number, anchor = false) {
+      if (length || anchor) segments.push({ source: { line: i+1, column: column+1, length },
         lowered: { line: i+1, column: output+1, length } })
     }
     if (!m || !starts.has(start + m[1].length)) { copy(0,0,line.length); return line }
@@ -63,13 +63,22 @@ export function lower({ source }: LowerInput): LowerOutput {
     const suffix = form === "id" ? " = brand string" : ""
     const src = indent.length + word.length + space.length
     copy(0,0,indent.length); copy(src,prefix.length,name.length)
-    copy(src+name.length,prefix.length+name.length+suffix.length,tail.length)
+    // Anchor the end after a generated id suffix even when there is no copied tail.
+    copy(src+name.length,prefix.length+name.length+suffix.length,tail.length,!!suffix)
     return prefix + name + suffix + tail + cr
   }).join("\n")
   return { code, diagnostics, segments }
 }
 
 export function sourceColumn(segments: readonly Segment[], line: number, column: number): number {
-  const s = segments.find(({ lowered: p }) => p.line === line && column >= p.column && column < p.column + p.length)
-  return s ? s.source.column + column - s.lowered.column : 1
+  let last: Segment | undefined
+  for (const s of segments) {
+    const p = s.lowered
+    if (p.line !== line) continue
+    if (column >= p.column && column < p.column + p.length) return s.source.column + column - p.column
+    last = s
+  }
+  // Only the final boundary is an end-of-line position. Earlier gaps contain generated text.
+  return last && column === last.lowered.column + last.lowered.length
+    ? last.source.column + last.source.length : 1
 }

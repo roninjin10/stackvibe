@@ -9,12 +9,12 @@
 
 | Checker | Cold median | Warm median |
 |---|---:|---:|
-| vibe --noEmit | 963 ms | 959 ms |
-| tsc --noEmit | 3348 ms | 1335 ms |
+| vibe --noEmit | 813 ms | 819 ms |
+| tsc --noEmit | 2691 ms | 1169 ms |
 
 Both backends implement 14 operations. The backend comparison counts all authored server, domain, persistence, validation, OpenAPI and typed-client source in each implementation directory, including TypeScript adapters in the Vibe variants. Every physical line counts, including blank and comment lines. The tokenizer encodes each UTF-8 file independently. Machine mode runs the published converter on the Vibe module. The full tracker slice replaces that same module and its lowering is checked for drift. The separate milestones example is 310 tokens.
 
-Both applications also use the same 5 UI, asset and migration files (808 lines, 6394 tokens). Including those files gives 9207 human Vibe tokens and 9937 TypeScript tokens. Dependency counts come from direct runtime package declarations. Compiler, test tools, generated declarations, install trees, toolkit and fixtures are outside the application totals. The JSON includes file-level counts, hashes, package names and samples.
+Both applications also use the same 5 UI, asset and migration files (820 lines, 6506 tokens). Including those files gives 9319 human Vibe tokens and 10049 TypeScript tokens. Dependency counts come from direct runtime package declarations. Compiler, test tools, generated declarations, install trees, toolkit and fixtures are outside the application totals. The JSON includes file-level counts, hashes, package names and samples.
 
 Each timing starts a fresh compiler process with strict checking, skipLibCheck, no emit and incremental checking. Cold starts with a new build-info path and a fresh Vibe sidecar directory. Warm immediately reuses it with identical inputs. OS disk caches are unmanaged. Five pairs per compiler alternate order. Startup, checking the shared TS adapter and cache I/O are included. Vibe's compiler uses native TypeScript 7.1-dev. The baseline uses stock tsc 6.0.3. Compiler architecture, dependencies and declarations all affect this comparison.
 

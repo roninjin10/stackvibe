@@ -9,6 +9,14 @@ import { diagnostics } from "./diagnostics.mjs"
 
 const check = process.argv.includes("--check")
 const read = path => readFileSync(path,"utf8")
+const minimum = JSON.parse(read("package.json")).engines.node.replace(/^>=/, "")
+function requireSupportedNode(version) {
+  assert.ok(/^v\d+\.\d+\.\d+$/.test(version) &&
+    version.slice(1).localeCompare(minimum, "en", { numeric: true }) >= 0,
+    `Benchmark requires Node ${minimum} or later, got ${version}. Regenerate with npm run bench.`)
+}
+requireSupportedNode(process.version)
+if (check) requireSupportedNode(JSON.parse(read("docs/evidence/benchmark.json")).environment.node)
 const encoding = getEncoding("o200k_base")
 const hash = text => createHash("sha256").update(text).digest("hex")
 const tool = (name,args) => {

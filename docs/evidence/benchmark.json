@@ -158,14 +158,14 @@
         },
         {
           "path": "public/app.js",
-          "lines": 117,
-          "tokens": 1588,
-          "sha256": "1568c94edae450a9decf1110b2cf7b272ec58ff64e32db11cb3e6cd832686570"
+          "lines": 129,
+          "tokens": 1700,
+          "sha256": "3c63c78fc803d72cad34b1b8a30a63e4c19a36ea9e09e4160d06784bb6840269"
         }
       ],
       "fileCount": 5,
-      "lines": 808,
-      "tokens": 6394,
+      "lines": 820,
+      "tokens": 6506,
       "runtimeDependencies": [],
       "directDependencies": 0
     },
@@ -256,49 +256,49 @@
   "samplesMs": {
     "vibe": {
       "cold": [
-        913,
-        963,
-        948,
-        1056,
-        1045
+        914,
+        864,
+        812,
+        813,
+        788
       ],
       "warm": [
-        921,
-        874,
-        1005,
-        1070,
-        959
+        772,
+        840,
+        819,
+        792,
+        842
       ]
     },
     "ts": {
       "cold": [
-        3167,
-        3360,
-        3533,
-        3291,
-        3348
+        2691,
+        2943,
+        2643,
+        2865,
+        2629
       ],
       "warm": [
-        1285,
-        1216,
-        1335,
-        1361,
-        1373
+        1175,
+        1170,
+        1169,
+        1096,
+        1158
       ]
     }
   },
   "medianMs": {
     "vibe": {
-      "cold": 963,
-      "warm": 959
+      "cold": 813,
+      "warm": 819
     },
     "ts": {
-      "cold": 3348,
-      "warm": 1335
+      "cold": 2691,
+      "warm": 1169
     }
   },
   "environment": {
-    "node": "v24.22.2",
+    "node": "v26.15.1",
     "platform": "linux",
     "arch": "x64",
     "cpus": 4,

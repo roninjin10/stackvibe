@@ -15,6 +15,14 @@ for (const s of out.segments) {
 const untouched = "/*\nid Fake\n*/\nconst s = `\nrecord Text {\n${1}\nid StillText\n`\nconst id = 3"
 assert.equal(lower({fileName:"a",source:untouched}).code,untouched)
 assert.equal(lower({fileName:"a",source:"id Bad = number"}).diagnostics[0].code,"STACK1001")
+assert.equal(sourceColumn(lower({fileName:"a",source:"const x = 1"}).segments,1,12),12)
+const record = "  record A { readonly x: string }"
+const declared = lower({fileName:"a",source:record})
+assert.equal(sourceColumn(declared.segments,1,declared.code.length+1),record.length+1)
+assert.equal(sourceColumn(declared.segments,1,3),1)
+const id = lower({fileName:"a",source:"id Key"})
+assert.equal(sourceColumn(id.segments,1,id.code.indexOf(" =")+1),1)
+assert.equal(sourceColumn(id.segments,1,id.code.length+1),7)
 const dir = mkdtempSync("./.stack-test-")
 try {
   const file = join(dir,"broken.stack")

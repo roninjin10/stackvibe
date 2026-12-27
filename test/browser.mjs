@@ -90,5 +90,64 @@ try {
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true)
   await page.keyboard.press("Escape")
   assert.deepEqual(errors,[])
+  // Injected failures log console errors, so exercise them on a page without the listeners above.
+  const faulty = await browser.newPage()
+  const notice = faulty.locator("#notice")
+  const issuesUrl = /\/api\/projects\/[^/]+\/issues/
+  async function failOnce(url,method) {
+    let pending = true
+    await faulty.route(url,route => {
+      if (!pending || route.request().method()!==method) return route.fallback()
+      pending = false
+      return route.fulfill({status:500,json:{}})
+    })
+  }
+  const design = (await (await page.request.get(server.url+"/api/projects")).json()).find(p=>p.slug==="design-systems")
+  const saved = async () => (await page.request.get(server.url+"/api/projects/"+design.id+"/issues")).json()
+  await faulty.goto(server.url)
+  await faulty.getByText("SQLite connected").waitFor()
+  if (await faulty.locator("#project-title").textContent() !== "Design systems") {
+    await faulty.getByRole("button",{name:"Design systems"}).click()
+    await faulty.getByRole("heading",{name:"Design systems"}).waitFor()
+  }
+  await failOnce(issuesUrl,"GET")
+  await faulty.getByRole("button",{name:"New issue"}).click()
+  await faulty.getByLabel("Issue title").fill("Keep one copy")
+  await faulty.getByRole("button",{name:"Save",exact:true}).click()
+  await faulty.getByRole("dialog",{name:"Create issue"}).waitFor({state:"hidden"})
+  await notice.filter({hasText:"could not refresh"}).waitFor()
+  assert.equal((await saved()).length,1)
+  await faulty.getByRole("button",{name:"Design systems"}).click()
+  await faulty.getByRole("heading",{name:"Keep one copy"}).waitFor()
+  assert.equal(await notice.textContent(),"")
+  await failOnce(issuesUrl,"GET")
+  const move = faulty.getByLabel("Status for Keep one copy")
+  await move.selectOption("in_progress")
+  await notice.filter({hasText:"could not refresh"}).waitFor()
+  assert.equal(await move.inputValue(),"in_progress")
+  assert.equal((await saved())[0].status,"in_progress")
+  await move.selectOption("done")
+  await faulty.locator(".done").getByText("Keep one copy").waitFor()
+  assert.equal(await notice.textContent(),"")
+  let release, held = true
+  const gate = new Promise(resolve => { release = resolve })
+  await faulty.route("**/api/projects",async route => {
+    if (!held) return route.fallback()
+    held = false
+    const response = await route.fetch()
+    await gate
+    return route.fulfill({response})
+  })
+  await faulty.getByRole("button",{name:"Platform services"}).click()
+  await faulty.getByRole("button",{name:"Release engineering"}).click()
+  await faulty.getByRole("heading",{name:"Release engineering"}).waitFor()
+  const late = faulty.waitForResponse(r=>r.url().endsWith("/api/projects"))
+  release()
+  await (await late).finished()
+  await faulty.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+  assert.equal(await faulty.locator("#projects [aria-current]").innerText(),"Release engineering")
+  assert.equal(await faulty.evaluate(()=>localStorage.getItem("stackvibe.project")),project.id)
+  await faulty.close()
+  console.log("Saved mutations survived failed refreshes, notices cleared and the latest project selection won")
   console.log("Chromium", browser.version(), "passed project and issue creation, transition, filter, reload, inspector, deletion and mobile width; zero console/page errors")
 } finally { await browser?.close(); await server.close(); await rm(dir,{recursive:true,force:true}) }
