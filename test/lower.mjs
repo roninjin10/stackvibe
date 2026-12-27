@@ -23,6 +23,29 @@ assert.equal(sourceColumn(declared.segments,1,3),1)
 const id = lower({fileName:"a",source:"id Key"})
 assert.equal(sourceColumn(id.segments,1,id.code.indexOf(" =")+1),1)
 assert.equal(sourceColumn(id.segments,1,id.code.length+1),7)
+
+// The generated brand suffix sits between the identifier and its trailing comment.
+const commented = lower({fileName:"a",source:"id A //x"})
+assert.deepEqual(commented.diagnostics,[])
+assert.equal(commented.code,"export schema A = brand string //x")
+for (const [column,expected] of [
+  [14,1], // generated prefix, just before the identifier
+  [15,4], // identifier
+  [16,1], // first column of the generated suffix
+  [30,1], // last column of the generated suffix
+  [31,5], // space before the comment
+  [32,6], // comment start
+  [34,8], // last comment character
+  [35,9]  // end of line
+]) assert.equal(sourceColumn(commented.segments,1,column),expected,"lowered column " + column)
+
+// Declaration-like lines inside nested braces are not top-level declarations.
+const nested = "function scope() {\n  if (true) {\n    id Inner\n    record Row { x: string }\n  }\n}\n"
+const nestedOut = lower({fileName:"a",source:nested + "id Outer"})
+assert.deepEqual(nestedOut.diagnostics,[])
+assert.equal(nestedOut.code,nested + "export schema Outer = brand string")
+assert.equal(sourceColumn(nestedOut.segments,3,5),5)
+assert.equal(sourceColumn(nestedOut.segments,7,15),4)
 const dir = mkdtempSync("./.stack-test-")
 try {
   const file = join(dir,"broken.stack")
