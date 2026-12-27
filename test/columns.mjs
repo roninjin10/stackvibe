@@ -58,18 +58,15 @@ try {
   }
   const model = readFileSync(new URL("../verify/id-columns.smt2", import.meta.url), "utf8")
   assert.deepEqual(await run(model), ["sat", "unsat"])
-  for (let i = 0; i < seeds.length; i += 16) {
-    const batch = seeds.slice(i, i + 16)
-    const commands = batch.map(seed => {
-      assert.ok(Number.isInteger(seed) && seed >= 1 && seed <= 0xffffffff)
-      try { return sample(seed) }
-      catch (cause) { throw new Error("STACKVIBE_SEED=" + seed + " node test/columns.mjs", { cause }) }
-    })
-    const results = await run(commands.join("\n"))
-    assert.equal(results.length, batch.length)
-    results.forEach((answer, index) => {
-      assert.equal(answer, "sat", "STACKVIBE_SEED=" + batch[index] + " node test/columns.mjs")
-    })
+  // A seed already groups all of its source columns in a single assertion.
+  // Submit one complete expression at a time to the WASM string bridge.
+  for (const seed of seeds) {
+    assert.ok(Number.isInteger(seed) && seed >= 1 && seed <= 0xffffffff)
+    try {
+      assert.deepEqual(await run(sample(seed)), ["sat"])
+    } catch (cause) {
+      throw new Error("STACKVIBE_SEED=" + seed + " node test/columns.mjs", { cause })
+    }
   }
 } finally {
   Z3.del_context(context)

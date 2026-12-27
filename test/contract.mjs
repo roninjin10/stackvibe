@@ -106,3 +106,5 @@ async function exercise(kind) {
 const results = []
 for (const kind of process.argv.slice(2).length ? process.argv.slice(2) : ["vibe","ts"]) results.push(await exercise(kind))
 if (results.length === 2) assert.deepEqual(...results)
+
+await import("./history.mjs")
