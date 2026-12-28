@@ -14,3 +14,11 @@ Start from `examples/milestones.stack` for one slice or `app-vibe/tracker.vibe` 
 5. For changes to the tracker, update the Hono / Zod / Drizzle implementation, both full tracker source forms, the shared HTTP suite and relevant UI assertions. Run `npm run check && npm run build`, `node test/contract.mjs`, `node test/browser.mjs` and `npm run bench`. Browser captures use a real server and file-backed SQLite. Compare the deterministic evidence again with `node scripts/bench.mjs --check`.
 
 A dynamic SQL identifier is EK8005, a misspelled column EK8003, a bound value of the wrong brand EK8006 and an interface in an API schema position EK7806. Use the paired fixtures to inspect the actual compiler behavior.
+
+## Tested examples
+
+<!-- smithers:examples -->
+- Running `stackvibe prompt` prints the agent guide from SKILL.md. [Test](test/docs.test.mjs#L9)
+- Lowering the milestones slice exports a branded string ID and both operations as Effect functions. [Test](test/docs.test.mjs#L13)
+<!-- tests 3e1b597ec3e4984bd1ba6fc8cf9a5fbd79f15de3776f49b444f6af572d83139c -->
+<!-- /smithers:examples -->

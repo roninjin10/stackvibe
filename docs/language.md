@@ -54,3 +54,11 @@ The package export points at the ESM module and declarations emitted by the inst
 Lowering keeps LF, CRLF, CR, U+2028 and U+2029 as written. A CRLF counts as one break. Source columns count UTF-16 code units starting at one. In an `id` declaration, indentation, the name and trailing text keep their original columns. Generated text maps to column one. The point after the generated line maps to the end of the source line, including when the name has no trailing text.
 
 Run `node test/columns.mjs` after `npm ci`. The [Z3 model](../verify/id-columns.smt2) proves bounds, copied-column round trips and the generated gaps for arbitrary valid field lengths. The test checks the production lowerer on 512 mixed-line files, including declarations inside template text and comments with supplementary characters. It compares every column of the generated declaration with the model. Token recognition and line splitting are tested by these examples. Replay an individual failure with `STACKVIBE_SEED=17 node test/columns.mjs`, substituting the reported seed.
+
+## Tested examples
+
+<!-- smithers:examples -->
+- Running `stackvibe prompt` prints the agent guide from SKILL.md. [Test](../test/docs.test.mjs#L9)
+- Lowering the milestones slice exports a branded string ID and both operations as Effect functions. [Test](../test/docs.test.mjs#L13)
+<!-- tests 3e1b597ec3e4984bd1ba6fc8cf9a5fbd79f15de3776f49b444f6af572d83139c -->
+<!-- /smithers:examples -->

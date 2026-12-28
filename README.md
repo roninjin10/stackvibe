@@ -132,3 +132,13 @@ node scripts/bench.mjs --check
 The HTTP suite restarts each server against the same SQLite file and checks persisted rows. The standalone consumer compiles with stock TypeScript and calls the generated Vibe API over HTTP. The Chromium test creates and moves issues through the UI, filters by status, reloads, opens the inspector and deletes an issue. Pass `--capture` to refresh both screenshots.
 
 [![Live API inspector listing the tracker endpoints](docs/evidence/openapi.png)](docs/evidence/openapi.png)
+
+## Tested examples
+
+<!-- smithers:examples -->
+- Running `stackvibe prompt` prints the agent guide from SKILL.md. [Test](test/docs.test.mjs#L9)
+- Lowering the milestones slice exports a branded string ID and both operations as Effect functions. [Test](test/docs.test.mjs#L13)
+<!-- tests 3e1b597ec3e4984bd1ba6fc8cf9a5fbd79f15de3776f49b444f6af572d83139c -->
+<!-- /smithers:examples -->
+
+[Refresh these examples](https://github.com/smithersai/action/blob/40d0826e9f0fab38e189aa64ab8fa6a25af23303/docs/README.md) after changing the tests.
