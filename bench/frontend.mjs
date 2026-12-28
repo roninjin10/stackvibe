@@ -29,6 +29,17 @@ const sources = assets
 	.map(({ path, bytes }) => ({ path, text: bytes.toString('utf8') }))
 if (!sources.some(({ text }) => text.trim())) throw new Error(`No JavaScript in ${root}`)
 
+const page = readFileSync(join(root, 'index.html'), 'utf8')
+for (const [file, reference] of [
+	['app.js', /<script\b[^>]*\bsrc=["']\/app\.js["']/i],
+	['style.css', /<link\b[^>]*\bhref=["']\/style\.css["']/i],
+]) {
+	if (!reference.test(page)) throw new Error(`index.html must load ${file}`)
+	if (!assets.some(({ path, bytes }) => path === join(root, file) && bytes.toString('utf8').trim())) {
+		throw new Error(`Missing or empty tracker asset: ${file}`)
+	}
+}
+
 // Unique source strings prevent V8 from reusing compilation results between rounds.
 function measure(round) {
 	const inputs = sources.map(({ text }) => `${text}\n// benchmark round ${round}\n`)
