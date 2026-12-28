@@ -158,14 +158,14 @@
         },
         {
           "path": "public/app.js",
-          "lines": 129,
-          "tokens": 1700,
-          "sha256": "3c63c78fc803d72cad34b1b8a30a63e4c19a36ea9e09e4160d06784bb6840269"
+          "lines": 159,
+          "tokens": 1920,
+          "sha256": "16624033b3d7f253045cb6e1d80f377e299cbb87e5c2d94b5ccfc64847ca6c50"
         }
       ],
       "fileCount": 5,
-      "lines": 821,
-      "tokens": 6532,
+      "lines": 851,
+      "tokens": 6752,
       "runtimeDependencies": [],
       "directDependencies": 0
     },
