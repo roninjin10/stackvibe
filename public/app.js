@@ -3,7 +3,7 @@ const el = (tag, text, cls) => Object.assign(document.createElement(tag),
   { textContent: text ?? "", className: cls ?? "" })
 const labels = { open: "Open", in_progress: "In progress", done: "Done" }
 const next = { open: "in_progress", in_progress: "done", done: "open" }
-let projects = [], selected, revision = 0, selection = 0
+let selected, revision = 0, issues = [], boardFilter = ""
 const error = err => { $("#notice").textContent = err.message }
 const refreshFailed = err => error(new Error("Saved, but the board could not refresh: " + err.message))
 async function api(path, method = "GET", data) {
@@ -15,20 +15,14 @@ async function api(path, method = "GET", data) {
   }
   if (res.status !== 204) return res.json()
 }
-async function refreshProjects(preferred = localStorage.getItem("stackvibe.project")) {
-  const version = ++selection
-  const rows = await api("/api/projects")
-  if (version !== selection) return
-  projects = rows
-  selected = projects.find(p => p.id === preferred) ?? projects[0]
-  if (selected) localStorage.setItem("stackvibe.project", selected.id)
+function renderProjects(projects) {
   $("#projects").replaceChildren(...projects.map(project => {
-    const b = el("button", project.name, "project-link" + (project === selected ? " active" : ""))
-    if (project === selected) b.setAttribute("aria-current", "true")
-    b.onclick = () => refreshProjects(project.id).catch(error)
+    const active = project.id === selected?.id
+    const b = el("button", project.name, "project-link" + (active ? " active" : ""))
+    if (active) b.setAttribute("aria-current", "true")
+    b.onclick = () => refreshBoard(project.id).catch(error)
     return b
   }))
-  await refreshBoard()
 }
 function card(issue) {
   const tile = el("article", "", "card")
@@ -41,24 +35,59 @@ function card(issue) {
     move.disabled = true
     try { await api("/api/issues/" + issue.id, "PATCH", { status }) }
     catch (err) { error(err); move.value = issue.status; move.disabled = false; return }
-    try { await refreshBoard() }
-    catch (err) { tile.replaceWith(card({ ...issue, status })); refreshFailed(err) }
+    issue.status = status
+    await refreshBoard().catch(err => {
+      renderBoard(issues.filter(row => !boardFilter || row.status === boardFilter), boardFilter)
+      refreshFailed(err)
+    })
   }
   const remove = el("button", "×", "delete-issue")
   remove.setAttribute("aria-label", "Delete " + issue.title)
-  remove.onclick = () => {
-    if (confirm("Delete this issue and its comments?")) api("/api/issues/" + issue.id, "DELETE").then(refreshBoard).catch(error)
+  remove.onclick = async () => {
+    if (!confirm("Delete this issue and its comments?")) return
+    remove.disabled = true
+    try { await api("/api/issues/" + issue.id, "DELETE") }
+    catch (err) { remove.disabled = false; error(err); return }
+    if (!issues.some(row => row.id === issue.id)) return
+    renderBoard(issues.filter(row => row.id !== issue.id), boardFilter)
+    await refreshBoard().catch(refreshFailed)
   }
   const foot = el("div", "", "card-foot")
   foot.append(priority, move, remove)
   tile.append(el("span", "ISS / " + issue.id.slice(0, 6).toUpperCase(), "ticket"), el("h4", issue.title), foot)
   return tile
 }
-async function refreshBoard() {
+async function refreshBoard(preferred) {
   const version = ++revision
-  const filter = $("#filter").value
-  const rows = selected ? await api("/api/projects/" + selected.id + "/issues" + (filter ? "?status=" + filter : "")) : []
-  if (version !== revision) return
+  let projects, project = selected
+  try {
+    if (preferred !== undefined) {
+      projects = await api("/api/projects")
+      if (version !== revision) return
+      project = projects.find(p => p.id === preferred) ?? projects[0]
+    }
+    const filter = $("#filter").value
+    const rows = project ? await api("/api/projects/" + project.id + "/issues" + (filter ? "?status=" + filter : "")) : []
+    if (version !== revision) return
+    if (projects) {
+      if (project) localStorage.setItem("stackvibe.project", project.id)
+      selected = project
+      renderProjects(projects)
+      $("#connection").textContent = "SQLite connected"
+    }
+    renderBoard(rows, filter)
+  } catch (err) {
+    if (version !== revision) return
+    if (projects) {
+      renderProjects(projects)
+      throw new Error(`Could not load ${project.name}. Select the project again to retry. ${err.message}`)
+    }
+    throw err
+  }
+}
+function renderBoard(rows, filter) {
+  issues = rows
+  boardFilter = filter
   $("#notice").textContent = ""
   $("#new-issue").disabled = !selected
   $("#project-title").textContent = selected?.name ?? "Your workspace"
@@ -74,7 +103,7 @@ async function refreshBoard() {
   }))
 }
 function editor(kind) {
-  const projectMode = kind === "project"
+  const projectMode = kind === "project", project = selected
   $("#form-title").textContent = projectMode ? "Create project" : "Create issue"
   $("#fields").replaceChildren()
   $(".form-error").textContent = ""
@@ -95,9 +124,10 @@ function editor(kind) {
       const values = Object.fromEntries(new FormData(e.target))
       if (projectMode) {
         const p = await api("/api/projects", "POST", values)
-        refresh = () => refreshProjects(p.id)
+        refresh = () => refreshBoard(p.id)
       } else {
-        await api("/api/projects/" + selected.id + "/issues", "POST", { title: values.title, priority: Number(values.priority) })
+        if (project.id !== selected?.id) throw new Error("Project changed. Reopen New issue to continue.")
+        await api("/api/projects/" + project.id + "/issues", "POST", { title: values.title, priority: Number(values.priority) })
         refresh = refreshBoard
       }
     } catch (err) { $(".form-error").textContent = err.message; return }
@@ -125,5 +155,5 @@ $("#inspector").onclick = async () => {
     $("#operations").replaceChildren(...ops); $("#spec").showModal()
   } catch (err) { error(err) }
 }
-try { await refreshProjects(); $("#connection").textContent = "SQLite connected" }
+try { await refreshBoard(localStorage.getItem("stackvibe.project")) }
 catch (err) { $("#connection").textContent = "Offline"; error(err) }
