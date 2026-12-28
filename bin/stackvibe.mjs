@@ -4,8 +4,8 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync
 import { join, resolve, dirname, relative, sep, basename, extname } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { decode, encode } from "@jridgewell/sourcemap-codec"
-import { lower, sourceColumn } from "../dist/toolkit/compiler.js"
 
+let compiler
 const root = fileURLToPath(new URL("../", import.meta.url))
 const [command, input, ...extra] = process.argv.slice(2)
 const tool = name => join(root, "node_modules/.bin", name)
@@ -16,7 +16,7 @@ function run(bin, args, options = {}) {
 }
 function read(file) {
   if (!file || extname(file) !== ".stack") throw Error("Expected a .stack file")
-  const result = lower({ fileName: file, source: readFileSync(file, "utf8") })
+  const result = compiler.lower({ fileName: file, source: readFileSync(file, "utf8") })
   if (result.diagnostics.length) throw Error(result.diagnostics.map(d => `${file}(${d.line},${d.column}): ${d.code} ${d.message}`).join("\n"))
   return result
 }
@@ -28,7 +28,7 @@ function mapSlice(path, lowered, source, segments) {
   const lines = decode(map.mappings)
   for (const line of lines) for (const segment of line) {
     if (segment.length >= 4 && segment[1] === index)
-      segment[3] = sourceColumn(segments, segment[2]+1, segment[3]+1)-1
+      segment[3] = compiler.sourceColumn(segments, segment[2]+1, segment[3]+1)-1
   }
   map.sources[index] = relative(resolve(dirname(path), map.sourceRoot || "."), source).split(sep).join("/")
   if (map.sourcesContent) map.sourcesContent[index] = readFileSync(source, "utf8")
@@ -60,7 +60,7 @@ function compile(file, emit) {
     if (check.error) throw check.error
     if (check.signal === "SIGINT") throw Object.assign(Error("Interrupted"), { exitCode: 130 })
     const outText = (check.stdout + check.stderr).replace(/^(.+?)\((\d+),(\d+)\)/gm, (all, path, l, c) =>
-      resolve(path) === lowered ? `${file}(${l},${sourceColumn(result.segments, Number(l), Number(c))})` : all)
+      resolve(path) === lowered ? `${file}(${l},${compiler.sourceColumn(result.segments, Number(l), Number(c))})` : all)
     if (outText) process.stderr.write(outText)
     if (check.status !== 0) throw Error("Slice did not compile")
     if (emit) {
@@ -81,6 +81,14 @@ function build() {
 }
 try {
   if (extra.length || (input && !["lower","check","build"].includes(command))) throw Error("Unexpected arguments")
+  if (["check", "build", "lower"].includes(command)) {
+    // Refresh the checkout before importing ESM. Linked consumers use the
+    // prepared toolkit without writing back to the install directory.
+    const checkout = !input || process.cwd() === resolve(root)
+    if (checkout && command !== "lower" && existsSync(join(root, "src/tsconfig.json")))
+      run(tool("tsc"), ["-p", "src"])
+    compiler = await import("../dist/toolkit/compiler.js")
+  }
   switch (command) {
     case "lower": process.stdout.write(read(input).code); break
     case "check":
@@ -88,7 +96,6 @@ try {
       else {
         run(tool("vibe"), ["--noEmit","-p","."])
         run(tool("tsc"), ["--noEmit","-p","app-ts-baseline"])
-        run(tool("tsc"), ["--noEmit","-p","src"])
         for (const file of ["milestones","tracker"]) compile(join(root, "examples/"+file+".stack"), false)
       }
       break

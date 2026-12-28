@@ -63,3 +63,22 @@ try {
   if (child && child.exitCode === null && child.signalCode === null) process.kill(-child.pid,"SIGKILL")
   rmSync(stubbed,{recursive:true,force:true})
 }
+
+// Simulate editing a checkout after prepare without touching the actual build.
+const checkout = mkdtempSync(join(tmpdir(), "stackvibe-rebuild-"))
+try {
+  for (const folder of ["bin", "src", "dist/toolkit"])
+    mkdirSync(join(checkout, folder), { recursive: true })
+  for (const file of ["package.json", "tsconfig.json", "src/tsconfig.json", "bin/stackvibe.mjs", "dist/toolkit/compiler.js"])
+    copyFileSync(file, join(checkout, file))
+  symlinkSync(resolve("node_modules"), join(checkout,"node_modules"), "dir")
+  writeFileSync(join(checkout, "bad.stack"), "id Bad = number")
+  const source = readFileSync("src/compiler.ts", "utf8")
+  for (const command of ["check", "build"]) {
+    const diagnostic = "EDITED_" + command
+    writeFileSync(join(checkout,"src/compiler.ts"), source.replace("STACK1001", diagnostic))
+    const result = spawnSync(process.execPath, ["bin/stackvibe.mjs", command, "bad.stack"], {cwd:checkout, encoding:"utf8"})
+    assert.equal(result.status, 1, result.stdout + result.stderr)
+    assert.ok(result.stderr.includes(diagnostic), result.stdout + result.stderr)
+  }
+} finally { rmSync(checkout, {recursive:true, force:true}) }

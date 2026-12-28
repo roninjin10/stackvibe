@@ -47,7 +47,7 @@ import { lower, type LowerOutput } from "stackvibe/lower"
 const result: LowerOutput = lower({ fileName: "issue.stack", source: "id IssueId\n" })
 ```
 
-The package export points at the ESM module and declarations emitted by the install's prepare step. The showcase, benchmark and screenshot commands are run from the StackVibe checkout.
+The package export points at the ESM module and declarations emitted by the install's prepare step. After editing `src/compiler.ts`, run `npm run check` or `npm run build` in the checkout. Each refreshes the toolkit before loading it. Linked consumers use the prepared files without writing to the checkout. The showcase, benchmark and screenshot commands are run from the StackVibe checkout.
 
 ## Source positions across line breaks
 

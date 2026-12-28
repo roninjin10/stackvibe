@@ -13,17 +13,31 @@ const forms = {
 } as const
 type Form = keyof typeof forms
 
+// Let TypeScript disambiguate regexes from division after operators and
+// control flow. The dialect's own "where" refinements are handled below.
+function regexStarts(text: string): Set<number> {
+  const starts = new Set<number>()
+  if (!text.includes("/")) return starts
+  const tree = ts.createSourceFile("slice.ts", text, ts.ScriptTarget.Latest)
+  function visit(node: ts.Node) {
+    if (ts.isRegularExpressionLiteral(node)) starts.add(node.getStart(tree))
+    ts.forEachChild(node, visit)
+  }
+  visit(tree)
+  return starts
+}
+
 // Only tokens beginning a top-level line are candidates. In particular, prose inside
 // block comments and SQL template text can start with the same words as a declaration.
 function candidates(text: string): Set<number> {
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text)
   const positions = new Set<number>(), templates: number[] = []
   let depth = 0, previous = ""
-  const regexAfter = new Set(["","=","(","[","{",",",":",";","=>","return","throw","case","where","!","?","&&","||","??"])
+  const regexes = regexStarts(text)
   for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
     if (token >= ts.SyntaxKind.FirstTriviaToken && token <= ts.SyntaxKind.LastTriviaToken) continue
     const slash = token === ts.SyntaxKind.SlashToken || token === ts.SyntaxKind.SlashEqualsToken
-    if (slash && regexAfter.has(previous)) token = scanner.reScanSlashToken()
+    if (slash && (previous === "where" || regexes.has(scanner.getTokenPos()))) token = scanner.reScanSlashToken()
     previous = scanner.getTokenText()
     if (token === ts.SyntaxKind.TemplateHead) { templates.push(depth); continue }
     if (token === ts.SyntaxKind.CloseBraceToken && templates.at(-1) === depth) {
@@ -56,11 +70,11 @@ export function lower({ source }: LowerInput): LowerOutput {
     const [,indent,word,space,name,tail] = m
     const form = word as Form
     // Ordinary uses such as "const query = …" and "query instanceof X" keep their meaning.
+    if (["in","instanceof","as","satisfies"].includes(name)) { copy(0,0,line.length); return line }
     const shape = form === "id" ? /^\s*(?:\/\/.*)?$/ :
       form === "value" ? /^\s*=/ : form === "query" || form === "command" ? /^\s*[(<]/ :
       form === "store" ? /^\s*\(/ : /^\s*\{/
     if (!shape.test(tail)) {
-      if (["in","instanceof","as","satisfies"].includes(name)) { copy(0,0,line.length); return line }
       diagnostics.push({ line:i+1, column:indent.length+1, code:"STACK1001", message:"Invalid " + word + " declaration" })
       return line
     }

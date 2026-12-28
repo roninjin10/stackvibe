@@ -1,14 +1,18 @@
 // Compare the wire contract after resolving local references and equivalent JSON Schema unions.
 export function contractOf(doc) {
+  const options = values => values.map(schema).sort((a,b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
   function schema(s) {
     if (!s) return null
     if (s.$ref) return schema(s.$ref.slice(2).split("/").reduce((value,key)=>value[key],doc))
-    if (s.anyOf || s.oneOf || Array.isArray(s.type)) {
-      const options = s.anyOf ?? s.oneOf ?? s.type.map(type=>({type}))
-      return { union:options.map(schema).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))) }
-    }
     const result = {}
-    for (const key of ["type","enum","const","minimum","maximum","pattern","additionalProperties"])
+    // A type array is an inclusive union. Constraints alongside a union
+    // still apply, and oneOf excludes values matching multiple branches.
+    if (Array.isArray(s.type) && !s.anyOf)
+      result.anyOf = options(s.type.map(type => ({type})))
+    else if (s.type !== undefined) result.type = s.type
+    if (s.anyOf) result.anyOf = options(s.anyOf)
+    if (s.oneOf) result.oneOf = options(s.oneOf)
+    for (const key of ["enum","const","minimum","maximum","pattern","additionalProperties"])
       if (s[key] !== undefined) result[key] = s[key]
     if (s.required) result.required = [...s.required].sort()
     if (s.properties) result.properties = Object.fromEntries(Object.entries(s.properties)

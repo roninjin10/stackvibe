@@ -60,6 +60,26 @@ const tracker = readFileSync("examples/tracker.stack","utf8")
 const core = readFileSync("app-vibe/tracker.vibe","utf8")
 assert.equal(lower({fileName:"examples/tracker.stack",source:tracker}).code,core)
 
+for (const expression of ["query instanceof (Function)", "query in (table)", "query as (X)", "query satisfies (X)"]) {
+  const source = "const query = () => 1;\n" + expression
+  const result = lower({fileName:"expression.stack",source})
+  assert.deepEqual(result.diagnostics, [])
+  assert.equal(result.code, source)
+}
+
+for (const first of [
+  'const s = "prefix" + /[}]/.source',
+  'const negated = typeof /[}]/',
+  'const ok = n * /[}]/.source.length',
+  'if (ready) /[}]/.test(text)',
+  'export schema KeyText = brand string where /[}]/'
+]) {
+  const result = lower({fileName:"regex.stack",source:first + "\nid Key"})
+  assert.deepEqual(result.diagnostics, [])
+  assert.equal(result.code, first + "\nexport schema Key = brand string")
+  assert.equal(sourceColumn(result.segments, 2, 15), 4)
+}
+
 const withRegex = "const brace = /[}]/\nid StillTopLevel\n"
 assert.equal(lower({fileName:"regex.stack",source:withRegex}).code,"const brace = /[}]/\nexport schema StillTopLevel = brand string\n")
 

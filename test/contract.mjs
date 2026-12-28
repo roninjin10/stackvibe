@@ -6,6 +6,8 @@ import { join } from "node:path"
 import { contractOf } from "./openapi.mjs"
 import { start } from "./server.mjs"
 
+await import("./harness.mjs")
+
 async function exercise(kind) {
   const dir = await mkdtemp(join(tmpdir(), "stackvibe-"))
   const filename = join(dir, "tracker.sqlite")
