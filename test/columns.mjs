@@ -43,6 +43,79 @@ function sample(seed) {
   return "(push)\n(assert (and " + checks.join(" ") + "))\n(check-sat)\n(pop)"
 }
 
+// In these forms only the keyword changes. Exercise both shapes of each
+// effect function, including a name immediately followed by a type parameter.
+const declarations = [
+  ["value", "export schema", " = string"],
+  ["record", "export schema", " { readonly x: string }"],
+  ["fault", "export schema error", " {}"],
+  ["store", "export schema database", ' (dialect: "sqlite") {}'],
+  ["contract", "export api", " {}"],
+  ["query", "export effect function", "() {}"],
+  ["query", "export effect function", "<T>(x: T) { return x }"],
+  ["command", "export effect function", "() {}"],
+  ["command", "export effect function", "<T>(x: T) { return x }"]
+]
+
+function checkDeclaration([word, replacement, body], indent, space, name, trailer, newline) {
+  const suffix = name + body + trailer
+  const original = indent + word + space + suffix
+  const generated = indent + replacement + space + suffix
+  // The same line is inert in the inner and outer templates. After both
+  // interpolations close, only the top-level occurrence should be rewritten.
+  const prefix = ["const text = `🪴${`inner${1}", original, "`}", original, "`", ""].join(newline)
+  const source = prefix + original
+  const result = lower({ fileName: "declaration.stack", source })
+  assert.deepEqual(result.diagnostics, [], source)
+  assert.equal(result.code, prefix + generated, source)
+  // The repeated text can mask a segment copied from the wrong line.
+  for (const segment of result.segments) {
+    assert.equal(segment.source.line, segment.lowered.line, source)
+    assert.equal(segment.source.length, segment.lowered.length, source)
+  }
+  for (const line of [2, 4]) {
+    for (let c = 1; c <= original.length + 1; c++) {
+      assert.equal(sourceColumn(result.segments, line, c), c, source + " at " + line + ":" + c)
+    }
+  }
+  // fromEnd in verify/declaration-columns.smt2. Count UTF-16 units from
+  // the end without using any offsets or lengths from the emitted segments.
+  for (let c = 1; c <= generated.length + 2; c++) {
+    const remaining = generated.length + 1 - c
+    const expected = c <= indent.length ? c :
+      remaining >= 0 && remaining <= suffix.length ? original.length + 1 - remaining : 1
+    assert.equal(sourceColumn(result.segments, 6, c), expected, source + " at 6:" + c)
+  }
+}
+
+let declarationCount = 0
+for (const declaration of declarations)
+  for (const indent of ["", " ", "\t  "])
+    for (const space of [" ", "\t "])
+      for (const name of ["X", "$Row_2"])
+        for (const trailer of ["", " // 🪴e\u0301"])
+          for (const newline of breaks) {
+            checkDeclaration(declaration, indent, space, name, trailer, newline)
+            declarationCount++
+          }
+assert.equal(declarationCount, 1080)
+
+// A delimiter that belongs to another form must be diagnosed only at top
+// level. Recovery must preserve the location of the following valid body.
+for (const invalid of [
+  "value X {}", "record X = string", "fault X ()", "store X {}",
+  "contract X ()", "query X {}", "command X = string"
+]) {
+  const line = "\t " + invalid
+  const prefix = "/*\r\n" + line + "\u2028*/\r" + line + "\n"
+  const last = "query read() { return 1 }"
+  const result = lower({ fileName: "recovery.stack", source: prefix + last })
+  assert.deepEqual(result.diagnostics.map(d => [d.code, d.line, d.column]), [["STACK1001", 4, 3]], invalid)
+  const lowered = "export effect function read() { return 1 }"
+  assert.equal(result.code, prefix + lowered, invalid)
+  assert.equal(sourceColumn(result.segments, 5, lowered.indexOf("return") + 1), last.indexOf("return") + 1, invalid)
+}
+
 const replay = process.env.STACKVIBE_SEED
 const seeds = replay === undefined ? Array.from({ length: 512 }, (_, i) => i + 1) : [Number(replay)]
 const { Z3, em } = await init()
@@ -78,6 +151,8 @@ try {
       throw new Error("STACKVIBE_SEED=" + seed + " node test/columns.mjs", { cause })
     }
   }
+  const declarationsModel = readFileSync(new URL("../verify/declaration-columns.smt2", import.meta.url), "utf8")
+  assert.deepEqual(await run("(reset)\n" + declarationsModel), ["sat", "unsat"])
 } finally {
   Z3.del_context(context)
 }
@@ -86,3 +161,4 @@ if (replay === undefined) {
   assert.equal(tails.size, 2, "include both empty and nonempty tails")
 }
 console.log("Verified id source columns for " + seeds.length + " mixed-line files")
+console.log("Verified non-id source columns for " + declarationCount + " declaration files")
